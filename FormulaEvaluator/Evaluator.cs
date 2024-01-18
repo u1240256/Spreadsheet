@@ -9,8 +9,10 @@ namespace FormulaEvaluator
         public static int Evaluate(String expression,
                                    Lookup variableEvaluator)
         {
-            string[] tokens =
-             Regex.Split(expression, "(\\()|(\\))|(-)|(\\+)|(\\*)|(/)");
+            string[] tokens = Regex.Split(expression, "(\\()|(\\))|(-)|(\\+)|(\\*)|(/)");
+            for (int i = 0; i < tokens.Length; i++)
+            {
+                tokens[i] = tokens[i].Trim();
+            }
         }
-    }
 }
