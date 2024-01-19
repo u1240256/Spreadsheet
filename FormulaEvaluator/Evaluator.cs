@@ -46,9 +46,21 @@ namespace FormulaEvaluator
             {
                 if (values.Count > 0)
                 {
-                    int operand1 = values.Pop();
-                    int result = (operators.Pop() == "*") ? operand1 * value : operand1 / value;
-                    values.Push(result);
+                    int valueTwo = values.Pop();
+                    if (operators.Peek() == "/" && value == 0)
+                    {
+                        throw new ArgumentException("Division by zero error");
+                    }
+                    int answer;
+                    if (operators.Pop() == "*")
+                    {
+                        answer = valueTwo * value;
+                    }
+                    else
+                    {
+                        answer = valueTwo / value;
+                    }
+                    values.Push(answer);
                 }
             }
             else
