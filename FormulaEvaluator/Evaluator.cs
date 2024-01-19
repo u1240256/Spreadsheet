@@ -60,6 +60,19 @@ namespace FormulaEvaluator
                     throw new ArgumentException("Not a legal token.");
                 }
             }
+                while (operators.Count > 0)
+                {
+                    if (operators.Peek() == "(")
+                    {
+                        throw new ArgumentException("Check the expression, do your parentheses match?");
+                    }
+                    AdditionOrSubtraction(operators, values);
+                }
+                if (values.Count != 1)
+                {
+                    throw new ArgumentException("More than one value is in the stack.");
+                }
+                return values.Pop();
         }
         private static void MultiplicationOrDivision(int value, Stack<string> operators, Stack<int> values)
         {
