@@ -24,23 +24,43 @@ namespace FormulaEvaluator
                 {
                     int intValue = int.Parse(tokens[i]);
 
-                    ProcessValue(intValue, operators, values);
+                    MultiplicationOrDivision(intValue, operators, values);
                 }
                 catch (FormatException)
                 {
                     if (tokens[i].Length > 0 && char.IsLetter(tokens[i][0]))
                     {
                         int varValue = variableEvaluator(tokens[i]);
-                        ProcessValue(varValue, operators, values);
+                        MultiplicationOrDivision(varValue, operators, values);
                     }
                     else
                     {
                         throw new ArgumentException("Not a positive interger or invalid variable");
                     }
                 }
+               if(tokens[i] == "+" || tokens[i] == "-"){
+                    AdditionOrSubtraction(operators, values);
+                    operators.Push(tokens[i]); 
+                }
+                else if (tokens[i] == "*" || tokens[i] == "/")
+                {
+                    operators.Push(tokens[i]);
+                }
+               else if (tokens[i] == "(")
+                {
+                    operators.Push(tokens[i]);
+                }
+               else if (tokens[i] == ")")
+                {
+
+                }
+               else
+                {
+                    throw new ArgumentException("Not a legal token.");
+                }
                 }
             }
-        private static void ProcessValue(int value, Stack<string> operators, Stack<int> values)
+        private static void MultiplicationOrDivision(int value, Stack<string> operators, Stack<int> values)
         {
             if (operators.Count > 0 && (operators.Peek() == "*" || operators.Peek() == "/"))
             {
@@ -68,5 +88,26 @@ namespace FormulaEvaluator
                 values.Push(value);
             }
         }
+        private static void AdditionOrSubtraction(Stack<string> operators, Stack<int> values)
+        {
+            if (operators.Count > 0 && (operators.Peek() == "+" || operators.Peek() == "-"))
+            {
+                if (values.Count >= 2)
+                {
+                    int rightValue = values.Pop();
+                    int leftValue = values.Pop();  
+                    int answer;
+                    if (operators.Pop() == "+")
+                    {
+                        answer = leftValue + rightValue;
+                    }
+                    else
+                    {
+                        answer = leftValue - rightValue;
+                    }
+                    values.Push(answer);
+                }
+            }
+        }
     }
-    }
+}
