@@ -23,56 +23,15 @@ namespace FormulaEvaluator
                 try
                 {
                     int intValue = int.Parse(tokens[i]);
-                    if (operators.Count > 0 && (operators.Peek() == "*" || operators.Peek() == "/"))
-                    {
-                        if (values.Count > 0)
-                        {
-                            int intValueTwo = values.Pop();
-                            int answer;
 
-                            if (operators.Pop() == "*")
-                            {
-                                answer = intValueTwo * intValue;
-                            }
-                            else
-                            {
-                                answer = intValueTwo / intValue;
-                            }
-                            values.Push(answer);
-                        }
-                    }
-                    else
-                    {
-                        values.Push(intValue);
-                    }
+                    ProcessValue(intValue, operators, values);
                 }
                 catch (FormatException)
                 {
                     if (tokens[i].Length > 0 && char.IsLetter(tokens[i][0]))
                     {
                         int varValue = variableEvaluator(tokens[i]);
-                        if (operators.Count > 0 && (operators.Peek() == "*" || operators.Peek() == "/"))
-                        {
-                            if (values.Count > 0)
-                            {
-                                int intValueTwo = values.Pop();
-                                int answer;
-
-                                if (operators.Pop() == "*")
-                                {
-                                    answer = intValueTwo * varValue;
-                                }
-                                else
-                                {
-                                    answer = intValueTwo / varValue;
-                                }
-                                values.Push(answer);
-                            }
-                        }
-                        else
-                        {
-                            values.Push(varValue);
-                        }
+                        ProcessValue(varValue, operators, values);
                     }
                     else
                     {
@@ -81,5 +40,21 @@ namespace FormulaEvaluator
                 }
                 }
             }
+        private static void ProcessValue(int value, Stack<string> operators, Stack<int> values)
+        {
+            if (operators.Count > 0 && (operators.Peek() == "*" || operators.Peek() == "/"))
+            {
+                if (values.Count > 0)
+                {
+                    int operand1 = values.Pop();
+                    int result = (operators.Pop() == "*") ? operand1 * value : operand1 / value;
+                    values.Push(result);
+                }
+            }
+            else
+            {
+                values.Push(value);
+            }
         }
+    }
     }
