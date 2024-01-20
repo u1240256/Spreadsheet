@@ -162,7 +162,7 @@ namespace FormulaEvaluator
                 operators.Pop();
             }
             else {
-                throw new ArgumentException();
+                throw new ArgumentException("'(' isn't found where expected");
                     }
         }
     }
