@@ -6,7 +6,7 @@ namespace FormulaEvaluator
     public static class Evaluator
     {
         public delegate int Lookup(String variable_name);
-
+        
         public static int Evaluate(String expression,
                                    Lookup variableEvaluator)
         {
@@ -23,8 +23,8 @@ namespace FormulaEvaluator
                 try
                 {
                     int intValue = int.Parse(tokens[i]);
-
                     MultiplicationOrDivision(intValue, operators, values);
+                    continue;
                 }
                 catch (FormatException)
                 {
@@ -32,32 +32,33 @@ namespace FormulaEvaluator
                     {
                         int varValue = variableEvaluator(tokens[i]);
                         MultiplicationOrDivision(varValue, operators, values);
-                    }
-                    else
-                    {
-                        throw new ArgumentException("Not a positive interger or invalid variable");
+                        continue;
                     }
                 }
                 if (tokens[i] == "+" || tokens[i] == "-")
                 {
                     AdditionOrSubtraction(operators, values);
                     operators.Push(tokens[i]);
+                    continue;
                 }
                 else if (tokens[i] == "*" || tokens[i] == "/")
                 {
                     operators.Push(tokens[i]);
+                    continue;
                 }
                 else if (tokens[i] == "(")
                 {
                     operators.Push(tokens[i]);
+                    continue;
                 }
                 else if (tokens[i] == ")")
                 {
                     RightParenthesis(operators, values);
+                    continue;
                 }
                 else
                 {
-                    throw new ArgumentException("Not a legal token.");
+                    throw new ArgumentException("Illegal token.");
                 }
             }
                 while (operators.Count > 0)
@@ -73,6 +74,7 @@ namespace FormulaEvaluator
                     throw new ArgumentException("More than one value is in the stack.");
                 }
                 return values.Pop();
+ 
         }
         private static void MultiplicationOrDivision(int value, Stack<string> operators, Stack<int> values)
         {
