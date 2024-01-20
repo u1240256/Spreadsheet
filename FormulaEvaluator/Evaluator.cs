@@ -28,7 +28,7 @@ namespace FormulaEvaluator
                 }
                 catch (FormatException)
                 {
-                    if (tokens[i].Length > 0 && char.IsLetter(tokens[i][0]))
+                    if (char.IsLetter(tokens[i][0]) && variableEvaluator != null)
                     {
                         int varValue = variableEvaluator(tokens[i]);
                         MultiplicationOrDivision(varValue, operators, values);
