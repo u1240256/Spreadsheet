@@ -112,6 +112,32 @@ void testInvalidExpressionOne()
     }
 }
 
+void testInvalidExpressionTwo()
+{
+    try
+    {
+        Evaluator.Evaluate(" (A+ ", null);
+        Console.WriteLine("Failed - last line should have thrown an exception, so this line should not have been able to execute.");
+    }
+    catch (ArgumentException)
+    {
+        Console.WriteLine("Passed - got exception");
+    }
+}
+
+void testInvalidExpressionThree()
+{
+    try
+    {
+        Evaluator.Evaluate(" 2a- ", null);
+        Console.WriteLine("Failed - last line should have thrown an exception, so this line should not have been able to execute.");
+    }
+    catch (ArgumentException)
+    {
+        Console.WriteLine("Passed - got exception");
+    }
+}
+
 void testMultiplicationWithParenthesisOne()
 {
     try
@@ -173,12 +199,158 @@ void testDelegateOne()
     }
 }
 
-//testBasicOperations();
-//testPrecedence();
-//testZeroCase();
-//testDivisionByZero();
-//testInvalidExpressionOne();
-//testMultiplicationWithParenthesisOne();
-//testMultiplicationWithParenthesisTwo();
-//testOddNumberOfParenthesis();
-//testDelegateOne();
+void testSimpleMultipleVariableExpression()
+{
+    if (Evaluator.Evaluate("K4*Z2", (v) => {
+        if (v == "K4")
+        {
+            return 6;
+        }
+        else if (v == "Z2")
+        {
+            return 3;
+        }
+        else
+        {
+            throw new ArgumentException();
+        }
+    }) == 18)
+    {
+        Console.WriteLine("Passed");
+    }
+    else
+    {
+        Console.WriteLine("Failed");
+    }
+}
+
+void testSimpleMultipleVariableExpressionNotFound()
+{
+    try
+    {
+        Evaluator.Evaluate("K4*Z2", (v) =>
+        {
+            if (v == "K4")
+            {
+                return 6;
+            }
+            else if (v == "Z3")
+            {
+                return 3;
+            }
+            else
+            {
+                throw new ArgumentException();
+            }
+        });
+        Console.WriteLine("Failed - last line should have thrown an exception, so this line should not have been able to execute.");
+    }
+    catch (ArgumentException) {
+        Console.WriteLine("Passed - got exception");
+    }
+}
+
+void testStringVariables()
+{
+    if (Evaluator.Evaluate("water + bottle", (v) => {
+        if (v == "water")
+        {
+            return 56;
+        }
+        else if (v == "bottle")
+        {
+            return 6;
+        }
+        else
+        {
+            throw new ArgumentException();
+        }
+    }) == 62)
+    {
+        Console.WriteLine("Passed");
+    }
+    else
+    {
+        Console.WriteLine("Failed");
+    }
+}
+
+void testComplexExpression()
+{
+    if (Evaluator.Evaluate("(2+K4) * Z3 - (3*6) -K4", (v) => {
+        if (v == "K4")
+        {
+            return 6;
+        }
+        else if (v == "Z3")
+        {
+            return 3;
+        }
+        else
+        {
+            throw new ArgumentException();
+        }
+    }) == 0)
+    {
+        Console.WriteLine("Passed");
+    }
+    else
+    {
+        Console.WriteLine("Failed");
+    }
+}
+
+void testEmptyString()
+{
+    try
+    {
+        Evaluator.Evaluate(" ", null);
+        Console.WriteLine("Failed - last line should have thrown an exception, so this line should not have been able to execute.");
+    }
+    catch (ArgumentException)
+    {
+        Console.WriteLine("Passed - got exception");
+    }
+}
+void testOneValue()
+{
+    if (Evaluator.Evaluate("3", null) == 3)
+    {
+        Console.WriteLine("Passed");
+    }
+    else
+    {
+        Console.WriteLine("Failed");
+    }
+}
+
+void testNestedExpression()
+{
+    if (Evaluator.Evaluate("(2*(2+(3+7)))", null) == 24)
+    {
+        Console.WriteLine("Passed");
+    }
+    else
+    {
+        Console.WriteLine("Failed");
+    }
+}
+
+testBasicOperations();
+testPrecedence();
+testZeroCase();
+testDivisionByZero();
+testInvalidExpressionOne();
+testInvalidExpressionTwo();
+testInvalidExpressionThree();
+testMultiplicationWithParenthesisOne();
+testMultiplicationWithParenthesisTwo();
+testOddNumberOfParenthesis();
+testDelegateOne();
+testSimpleMultipleVariableExpression();
+testSimpleMultipleVariableExpressionNotFound();
+testStringVariables();
+testComplexExpression();
+testEmptyString();
+testOneValue();
+testNestedExpression();
