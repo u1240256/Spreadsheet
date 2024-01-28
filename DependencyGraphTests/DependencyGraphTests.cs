@@ -297,6 +297,171 @@ namespace DevelopmentTests
             Assert.IsTrue(t.HasDependees("z"));
         }
 
+        [TestMethod()]
+        public void TestRemoveDependencyNotFoundSimple()
+        {
+            DependencyGraph t = new DependencyGraph();
+            t.AddDependency("a", "z");
+            t.RemoveDependency("z", "a");
+            Assert.AreEqual(1, t.Size);
+        }
 
+        [TestMethod()]
+        public void TestRemoveDependencyNotFoundComplex()
+        {
+            DependencyGraph t = new DependencyGraph();
+            t.AddDependency("a", "z");
+            t.AddDependency("a", "y");
+            t.AddDependency("y", "z");
+            t.AddDependency("z", "a");
+            t.RemoveDependency("z", "a");
+            t.RemoveDependency("z", "a");
+            t.RemoveDependency("y", "a");
+            Assert.AreEqual(3, t.Size);
+        }
+
+        [TestMethod()]
+        public void TestGetDependentsNone()
+        {
+            DependencyGraph t = new DependencyGraph();
+            List<string> expected = new List<string>();
+            t.AddDependency("a", "z");
+            t.AddDependency("a", "y");
+            t.AddDependency("y", "z");
+            t.RemoveDependency("a", "z");
+            t.RemoveDependency("a", "y");
+            t.RemoveDependency("y", "z");
+            CollectionAssert.AreEqual(expected, new List<string>(t.GetDependents("a")));
+        }
+
+        [TestMethod()]
+        public void TestGetDependentsValidNone()
+        {
+            DependencyGraph t = new DependencyGraph();
+            List<string> expected = new List<string>();
+            t.AddDependency("a", "z");
+            t.AddDependency("a", "y");
+            t.AddDependency("y", "z");
+            CollectionAssert.AreEqual(expected, new List<string>(t.GetDependents("z")));
+        }
+
+        [TestMethod()]
+        public void TestGetDependentsNormalCase()
+        {
+            DependencyGraph t = new DependencyGraph();
+            List<string> expected = new List<string>();
+            expected.Add("z");
+            expected.Add("y");
+            t.AddDependency("a", "z");
+            t.AddDependency("a", "y");
+            t.AddDependency("y", "z");
+            CollectionAssert.AreEqual(expected, new List<string>(t.GetDependents("a")));
+        }
+
+        [TestMethod()]
+        public void TestGetDependentsEdgeCase()
+        {
+            DependencyGraph t = new DependencyGraph();
+            CollectionAssert.AreEqual(new List<string>(), new List<string>(t.GetDependents("")));
+        }
+
+        [TestMethod()]
+        public void TestGetDependeesNone()
+        {
+            DependencyGraph t = new DependencyGraph();
+            List<string> expected = new List<string>();
+            t.AddDependency("a", "z");
+            t.AddDependency("a", "y");
+            t.AddDependency("y", "z");
+            t.RemoveDependency("a", "z");
+            t.RemoveDependency("a", "y");
+            t.RemoveDependency("y", "z");
+            CollectionAssert.AreEqual(expected, new List<string>(t.GetDependees("a")));
+        }
+
+        [TestMethod()]
+        public void TestGetDependeesValidNone()
+        {
+            DependencyGraph t = new DependencyGraph();
+            List<string> expected = new List<string>();
+            t.AddDependency("a", "z");
+            t.AddDependency("a", "y");
+            t.AddDependency("y", "z");
+            CollectionAssert.AreEqual(expected, new List<string>(t.GetDependees("a")));
+        }
+
+        [TestMethod()]
+        public void TestGetDependeesNormalCase()
+        {
+            DependencyGraph t = new DependencyGraph();
+            List<string> expected = new List<string>();
+            expected.Add("a");
+            expected.Add("y");
+            t.AddDependency("a", "z");
+            t.AddDependency("a", "y");
+            t.AddDependency("y", "z");
+            CollectionAssert.AreEqual(expected, new List<string>(t.GetDependees("z")));
+        }
+
+        [TestMethod()]
+        public void TestGetDependeesEdgeCase()
+        {
+            DependencyGraph t = new DependencyGraph();
+            CollectionAssert.AreEqual(new List<string>(), new List<string>(t.GetDependees("")));
+        }
+
+        [TestMethod()]
+        public void TestAddDependencyEdgeCase()
+        {
+            DependencyGraph t = new DependencyGraph();
+            t.AddDependency("a", "");
+            Assert.AreEqual(1, t.Size);
+            Assert.IsTrue(t.HasDependents("a"));
+            Assert.IsFalse(t.HasDependees("a"));
+        }
+
+        [TestMethod()]
+        public void TestReplaceDependentsEdgeCase()
+        {
+            DependencyGraph t = new DependencyGraph();
+            t.ReplaceDependents("b", new HashSet<string>());
+            Assert.AreEqual(0, t.Size);
+            Assert.IsFalse(t.HasDependents(""));
+            Assert.IsFalse(t.HasDependees(""));
+        }
+
+        [TestMethod()]
+        public void TestReplaceDependentsEdgeCaseTwo()
+        {
+            DependencyGraph t = new DependencyGraph();
+            t.AddDependency("a", "b");
+            List<string> expected = new List<string>();
+            expected.Add("b");
+            t.ReplaceDependents("b", new HashSet<string>());
+            Assert.AreEqual(1, t.Size);
+            CollectionAssert.AreEqual(expected, new List<string>(t.GetDependents("a")));
+        }
+
+        [TestMethod()]
+        public void TestReplaceDependeesEdgeCase()
+        {
+            DependencyGraph t = new DependencyGraph();
+            t.ReplaceDependees("b", new HashSet<string>());
+            Assert.AreEqual(0, t.Size);
+            Assert.IsFalse(t.HasDependents(""));
+            Assert.IsFalse(t.HasDependees(""));
+        }
+
+        [TestMethod()]
+        public void TestReplaceDependeesEdgeCaseTwo()
+        {
+            DependencyGraph t = new DependencyGraph();
+            t.AddDependency("a", "b");
+            List<string> expected = new List<string>();
+            expected.Add("a");
+            t.ReplaceDependees("a", new HashSet<string>());
+            Assert.AreEqual(1, t.Size);
+            CollectionAssert.AreEqual(expected, new List<string>(t.GetDependees("b")));
+        }
     }
 }
