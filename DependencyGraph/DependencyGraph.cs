@@ -100,9 +100,9 @@ public int this[string s]
         {
             if(dependents.ContainsKey(s) && dependents.Count > 0)
             {
-                dependents.TryGetValue(s, out HashSet<string> dependentValues);
+               return dependents[s];
             }
-            return new HashSet<string>();
+            return new List<string>();
         }
 
         /// <summary>
@@ -112,9 +112,9 @@ public int this[string s]
         {
             if (dependees.ContainsKey(s) && dependents.Count > 0)
             {
-                dependees.TryGetValue(s, out HashSet<string> dependeeValues);
+                return dependees[s];
             }
-            return new HashSet<string>();
+            return new List<string>();
         }
 
         /// <summary>
