@@ -222,5 +222,22 @@ namespace DevelopmentTests
                 HashSet<string>(t.GetDependees(letters[i]))));
             }
         }
+
+        [TestMethod()]
+        public void TestIndexerSizeEmpty()
+        {
+            DependencyGraph t = new DependencyGraph();
+            Assert.AreEqual(0, t[""]);
+        }
+
+        [TestMethod()]
+        public void TestIndexerSizeNonEmpty()
+        {
+            DependencyGraph t = new DependencyGraph();
+            t.AddDependency("a", "z");
+            Assert.AreEqual(0, t["a"]);
+            Assert.AreEqual(1, t["z"]);
+        }
+
     }
 }

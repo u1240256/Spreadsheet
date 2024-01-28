@@ -77,8 +77,8 @@ public class DependencyGraph
 public int this[string s]
         {
             get { 
-                if (dependees.ContainsKey("s")) { 
-                    return dependees["s"].Count;
+                if (dependees.ContainsKey(s)) { 
+                    return dependees[s].Count;
                 }
                 return 0;
                 }
