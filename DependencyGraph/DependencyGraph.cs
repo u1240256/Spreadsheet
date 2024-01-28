@@ -58,8 +58,15 @@ public class DependencyGraph
         /// </summary>
         public int Size
         {
-            get {return dependents.Count; }
+            get {
+                int size = 0;
+                foreach(var orderedPairs in dependents) {
+                    size += orderedPairs.Value.Count;
+                }
+                return size;
+            }
         }
+
         /// <summary>
         /// The size of dependees(s).
         /// This property is an example of an indexer. If dg is a DependencyGraph, you would
