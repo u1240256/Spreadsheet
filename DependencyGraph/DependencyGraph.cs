@@ -129,7 +129,19 @@ public int this[string s]
         /// <param name="t"> t cannot be evaluated until s is</param> ///
         public void AddDependency(string s, string t)
         {
+            if (!dependents.ContainsKey(s))
+            {
+                dependents.Add(s, new HashSet<string>());
+            }
+            dependents[s].Add(t);
+
+            if (!dependees.ContainsKey(t))
+            {
+                dependees.Add(t, new HashSet<string>());
+            }
+            dependees[t].Add(s);
         }
+
         /// <summary>
         /// Removes the ordered pair (s,t), if it exists
         /// </summary>
@@ -137,20 +149,53 @@ public int this[string s]
         /// <param name="t"></param>
         public void RemoveDependency(string s, string t)
         {
+            if (dependents.ContainsKey(s) && dependees.ContainsKey(t))
+            {
+                dependents[s].Remove(t);
+                dependees[t].Remove(s);
+
+                if (dependents[s].Count == 0)
+                {
+                    dependents.Remove(s);
+                }
+
+                if (dependees[t].Count == 0)
+                {
+                    dependees.Remove(t);
+                }
+            }
         }
+
         /// <summary>
         /// Removes all existing ordered pairs of the form (s,r). Then, for each
         /// t in newDependents, adds the ordered pair (s,t).
         /// </summary>
         public void ReplaceDependents(string s, IEnumerable<string> newDependents)
         {
+            if (dependents.ContainsKey(s))
+            {
+                dependents[s] = new HashSet<string>();
+                foreach (string t in newDependents)
+                {
+                    AddDependency(s, t);
+                }
+            }
         }
+
         /// <summary>
         /// Removes all existing ordered pairs of the form (r,s). Then, for each
         /// t in newDependees, adds the ordered pair (t,s).
         /// </summary>
         public void ReplaceDependees(string s, IEnumerable<string> newDependees)
         {
+            if (dependees.ContainsKey(s))
+            {
+                dependees[s] = new HashSet<string>();
+                foreach (string t in newDependees)
+                {
+                    AddDependency(t, s);
+                }
+            }
         }
     }
 }
