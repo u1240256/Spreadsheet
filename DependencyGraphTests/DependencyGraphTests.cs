@@ -239,5 +239,64 @@ namespace DevelopmentTests
             Assert.AreEqual(1, t["z"]);
         }
 
+        [TestMethod()]
+        public void TestIndexerSizeNonEmptyComplex()
+        {
+            DependencyGraph t = new DependencyGraph();
+            t.AddDependency("a", "z");
+            t.AddDependency("b", "z");
+            t.AddDependency("b", "a");
+            Assert.AreEqual(1, t["a"]);
+            Assert.AreEqual(2, t["z"]);
+            Assert.AreEqual(0, t["b"]);
+        }
+
+        [TestMethod()]
+        public void TestHasDependentsEmpty()
+        {
+            DependencyGraph t = new DependencyGraph();
+            Assert.IsFalse(t.HasDependents(""));
+        }
+
+        [TestMethod()]
+        public void TestHasDependentsFalse()
+        {
+            DependencyGraph t = new DependencyGraph();
+            t.AddDependency("a", "z");
+            Assert.IsFalse(t.HasDependents("z"));
+        }
+
+        [TestMethod()]
+        public void TestHasDependentsTrue()
+        {
+            DependencyGraph t = new DependencyGraph();
+            t.AddDependency("a", "z");
+            Assert.IsTrue(t.HasDependents("a"));
+        }
+
+        [TestMethod()]
+        public void TestHasDependeesEmpty()
+        {
+            DependencyGraph t = new DependencyGraph();
+            Assert.IsFalse(t.HasDependees(""));
+        }
+
+        [TestMethod()]
+        public void TestHasDependeesFalse()
+        {
+            DependencyGraph t = new DependencyGraph();
+            t.AddDependency("a", "z");
+            Assert.IsFalse(t.HasDependees("a"));
+        }
+
+        [TestMethod()]
+        public void TestHasDependeesTrue()
+        {
+            DependencyGraph t = new DependencyGraph();
+            t.AddDependency("a", "z");
+            Assert.IsTrue(t.HasDependees("z"));
+        }
+
+
     }
 }
