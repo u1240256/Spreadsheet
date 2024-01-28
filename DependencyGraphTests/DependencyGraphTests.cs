@@ -1,3 +1,19 @@
+/// <summary>
+/// Author:    Ethan D Nguyen
+/// Partner:   None
+/// Date:      01/28/2024
+/// Course:    CS 3500, University of Utah, School of Computing
+/// Copyright: CS 3500 and Ethan Nguyen - This work may not 
+///            be copied for use in Academic Coursework.
+///
+/// I, Ethan Nguyen, certify that I wrote this code from some basic starter code given and
+/// did not copy it in part or whole from another source.  All 
+/// references used in the completion of the assignments are cited 
+/// in my README file.
+///
+/// File Contents
+/// Contains code for dependency graph test class.  
+/// </summary>
 using System;
 using System.Collections.Generic;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -64,7 +80,7 @@ namespace DevelopmentTests
             t.ReplaceDependees("y", new HashSet<string>());
         }
         ///<summary>
-        ///It should be possibe to have more than one DG at a time.
+        ///It should be possible to have more than one DG at a time.
         ///</summary>
         [TestMethod()]
         public void StaticTest()
@@ -222,14 +238,18 @@ namespace DevelopmentTests
                 HashSet<string>(t.GetDependees(letters[i]))));
             }
         }
-
+        /// <summary>
+        /// Uses an indexer to get the size of a key's dependee(s) of an empty Dependency Graph. 
+        /// </summary>
         [TestMethod()]
         public void TestIndexerSizeEmpty()
         {
             DependencyGraph t = new DependencyGraph();
             Assert.AreEqual(0, t[""]);
         }
-
+        /// <summary>
+        /// Uses an indexer to get the size of a several keys' dependee(s) of a non-empty Dependency Graph.
+        /// </summary>
         [TestMethod()]
         public void TestIndexerSizeNonEmpty()
         {
@@ -238,7 +258,9 @@ namespace DevelopmentTests
             Assert.AreEqual(0, t["a"]);
             Assert.AreEqual(1, t["z"]);
         }
-
+        /// <summary>
+        /// Uses an indexer to get the size of several keys' dependee(s) of a non-empty Dependency Graph and also test a key not found in dependees.
+        /// </summary>
         [TestMethod()]
         public void TestIndexerSizeNonEmptyComplex()
         {
@@ -249,15 +271,20 @@ namespace DevelopmentTests
             Assert.AreEqual(1, t["a"]);
             Assert.AreEqual(2, t["z"]);
             Assert.AreEqual(0, t["b"]);
+            Assert.AreEqual(0, t["c"]);
         }
-
+        /// <summary>
+        /// Calls has dependents on an empty Dependency Graph. Should evaluate to false. 
+        /// </summary>
         [TestMethod()]
         public void TestHasDependentsEmpty()
         {
             DependencyGraph t = new DependencyGraph();
             Assert.IsFalse(t.HasDependents(""));
         }
-
+        /// <summary>
+        /// Checks the false case of has dependents.
+        /// </summary>
         [TestMethod()]
         public void TestHasDependentsFalse()
         {
@@ -265,7 +292,9 @@ namespace DevelopmentTests
             t.AddDependency("a", "z");
             Assert.IsFalse(t.HasDependents("z"));
         }
-
+        /// <summary>
+        /// Checks the true case of has dependents.
+        /// </summary>
         [TestMethod()]
         public void TestHasDependentsTrue()
         {
@@ -273,14 +302,18 @@ namespace DevelopmentTests
             t.AddDependency("a", "z");
             Assert.IsTrue(t.HasDependents("a"));
         }
-
+        /// <summary>
+        /// Calls has dependees on an empty Dependency Graph. Should evaluate to false. 
+        /// </summary>
         [TestMethod()]
         public void TestHasDependeesEmpty()
         {
             DependencyGraph t = new DependencyGraph();
             Assert.IsFalse(t.HasDependees(""));
         }
-
+        /// <summary>
+        /// Checks the false case of has dependees.
+        /// </summary>
         [TestMethod()]
         public void TestHasDependeesFalse()
         {
@@ -288,7 +321,9 @@ namespace DevelopmentTests
             t.AddDependency("a", "z");
             Assert.IsFalse(t.HasDependees("a"));
         }
-
+        /// <summary>
+        /// Checks the true case of has dependees.
+        /// </summary>
         [TestMethod()]
         public void TestHasDependeesTrue()
         {
@@ -296,7 +331,9 @@ namespace DevelopmentTests
             t.AddDependency("a", "z");
             Assert.IsTrue(t.HasDependees("z"));
         }
-
+        /// <summary>
+        /// Remove dependency called on a non-existent dependency, should still compile, but leave the graph and dictionaries unchanged.
+        /// </summary>
         [TestMethod()]
         public void TestRemoveDependencyNotFoundSimple()
         {
@@ -305,7 +342,9 @@ namespace DevelopmentTests
             t.RemoveDependency("z", "a");
             Assert.AreEqual(1, t.Size);
         }
-
+        /// <summary>
+        /// Remove dependency called on a non-existent dependency/call it twice, should still compile, but leave the graph and dictionaries unchanged.
+        /// </summary>
         [TestMethod()]
         public void TestRemoveDependencyNotFoundComplex()
         {
@@ -319,7 +358,9 @@ namespace DevelopmentTests
             t.RemoveDependency("y", "a");
             Assert.AreEqual(3, t.Size);
         }
-
+        /// <summary>
+        /// Checks get dependents is empty when called on an empty Dependency Graph.
+        /// </summary>
         [TestMethod()]
         public void TestGetDependentsNone()
         {
@@ -333,7 +374,9 @@ namespace DevelopmentTests
             t.RemoveDependency("y", "z");
             CollectionAssert.AreEqual(expected, new List<string>(t.GetDependents("a")));
         }
-
+        /// <summary>
+        /// Checks the normal case of get dependents where a valid key is only a dependee. 
+        /// </summary>
         [TestMethod()]
         public void TestGetDependentsValidNone()
         {
@@ -344,7 +387,9 @@ namespace DevelopmentTests
             t.AddDependency("y", "z");
             CollectionAssert.AreEqual(expected, new List<string>(t.GetDependents("z")));
         }
-
+        /// <summary>
+        /// Checks the normal case of get dependents where a valid key has dependents. 
+        /// </summary>
         [TestMethod()]
         public void TestGetDependentsNormalCase()
         {
@@ -357,14 +402,18 @@ namespace DevelopmentTests
             t.AddDependency("y", "z");
             CollectionAssert.AreEqual(expected, new List<string>(t.GetDependents("a")));
         }
-
+        /// <summary>
+        /// Checks the edge case of get dependents called on a new instance of a Dependency Graph. 
+        /// </summary>
         [TestMethod()]
         public void TestGetDependentsEdgeCase()
         {
             DependencyGraph t = new DependencyGraph();
             CollectionAssert.AreEqual(new List<string>(), new List<string>(t.GetDependents("")));
         }
-
+        /// <summary>
+        /// Checks get dependees is empty when called on an empty Dependency Graph.
+        /// </summary>
         [TestMethod()]
         public void TestGetDependeesNone()
         {
@@ -378,7 +427,9 @@ namespace DevelopmentTests
             t.RemoveDependency("y", "z");
             CollectionAssert.AreEqual(expected, new List<string>(t.GetDependees("a")));
         }
-
+        /// <summary>
+        /// Checks the normal case of get dependees where a valid key is only a dependent. 
+        /// </summary>
         [TestMethod()]
         public void TestGetDependeesValidNone()
         {
@@ -389,7 +440,9 @@ namespace DevelopmentTests
             t.AddDependency("y", "z");
             CollectionAssert.AreEqual(expected, new List<string>(t.GetDependees("a")));
         }
-
+        /// <summary>
+        /// Checks the normal case of get dependees where a valid key has dependees. 
+        /// </summary>
         [TestMethod()]
         public void TestGetDependeesNormalCase()
         {
@@ -402,14 +455,18 @@ namespace DevelopmentTests
             t.AddDependency("y", "z");
             CollectionAssert.AreEqual(expected, new List<string>(t.GetDependees("z")));
         }
-
+        /// <summary>
+        /// Checks the edge case of get dependees called on a new instance of a Dependency Graph. 
+        /// </summary>
         [TestMethod()]
         public void TestGetDependeesEdgeCase()
         {
             DependencyGraph t = new DependencyGraph();
             CollectionAssert.AreEqual(new List<string>(), new List<string>(t.GetDependees("")));
         }
-
+        /// <summary>
+        /// Checks the edge case of add dependency still complies if an empty string is passed in for the second parameter.
+        /// </summary>
         [TestMethod()]
         public void TestAddDependencyEdgeCase()
         {
@@ -419,7 +476,10 @@ namespace DevelopmentTests
             Assert.IsTrue(t.HasDependents("a"));
             Assert.IsFalse(t.HasDependees("a"));
         }
-
+        /// <summary>
+        /// Checks the edge case of replace dependents when the Dependency graph is empty. The code should still compile 
+        /// but leave the Dependency Graph unchanged.
+        /// </summary>
         [TestMethod()]
         public void TestReplaceDependentsEdgeCase()
         {
@@ -429,7 +489,10 @@ namespace DevelopmentTests
             Assert.IsFalse(t.HasDependents(""));
             Assert.IsFalse(t.HasDependees(""));
         }
-
+        /// <summary>
+        /// Checks the edge case of replace dependents when an invalid key is passed through. The code should still compile 
+        /// but leave the Dependency Graph unchanged.
+        /// </summary>
         [TestMethod()]
         public void TestReplaceDependentsEdgeCaseTwo()
         {
@@ -441,7 +504,10 @@ namespace DevelopmentTests
             Assert.AreEqual(1, t.Size);
             CollectionAssert.AreEqual(expected, new List<string>(t.GetDependents("a")));
         }
-
+        /// <summary>
+        /// Checks the edge case of replace dependees when the Dependency graph is empty. The code should still compile 
+        /// but leave the Dependency Graph unchanged.
+        /// </summary>
         [TestMethod()]
         public void TestReplaceDependeesEdgeCase()
         {
@@ -451,7 +517,10 @@ namespace DevelopmentTests
             Assert.IsFalse(t.HasDependents(""));
             Assert.IsFalse(t.HasDependees(""));
         }
-
+        /// <summary>
+        /// Checks the edge case of replace dependees when an invalid key is passed through. The code should still compile 
+        /// but leave the Dependency Graph unchanged.
+        /// </summary>
         [TestMethod()]
         public void TestReplaceDependeesEdgeCaseTwo()
         {
@@ -462,6 +531,25 @@ namespace DevelopmentTests
             t.ReplaceDependees("a", new HashSet<string>());
             Assert.AreEqual(1, t.Size);
             CollectionAssert.AreEqual(expected, new List<string>(t.GetDependees("b")));
+        }
+        /// <summary>
+        /// Checks the edge case of add dependency called twice. The duplicate should only be counted once.
+        /// </summary>
+        [TestMethod()]
+        public void TestAddDependencyDuplicate()
+        {
+            DependencyGraph t = new DependencyGraph();
+            List<string> expectedDependence = new List<string>();
+            expectedDependence.Add("b");
+            List<string> expectedDependees = new List<string>();
+            expectedDependees.Add("a");
+            t.AddDependency("a", "b");
+            t.AddDependency("b", "a");
+            t.AddDependency("a", "b");
+            t.AddDependency("b", "a");
+            Assert.AreEqual(2, t.Size);
+            CollectionAssert.AreEqual(expectedDependence, new List<string>(t.GetDependents("a")));
+            CollectionAssert.AreEqual(expectedDependees, new List<string>(t.GetDependees("b")));
         }
     }
 }

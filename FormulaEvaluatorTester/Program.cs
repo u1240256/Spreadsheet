@@ -12,7 +12,7 @@
 /// in my README file.
 ///
 /// File Contents
-/// Contains code for evaluator class.  
+/// Contains code for evaluator test class.  
 /// </summary>
 // See https://aka.ms/new-console-template for more information
 using FormulaEvaluator;
