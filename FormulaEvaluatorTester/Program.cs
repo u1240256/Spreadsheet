@@ -268,12 +268,12 @@ void testSimpleMultipleVariableExpressionNotFound()
 
 void testStringVariables()
 {
-    if (Evaluator.Evaluate("water + bottle", (v) => {
-        if (v == "water")
+    if (Evaluator.Evaluate("water2 + bottle2", (v) => {
+        if (v == "water2")
         {
             return 56;
         }
-        else if (v == "bottle")
+        else if (v == "bottle2")
         {
             return 6;
         }

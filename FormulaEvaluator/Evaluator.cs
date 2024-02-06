@@ -46,52 +46,59 @@ namespace FormulaEvaluator
             Stack<string> operators = new Stack<string>();
             Stack<int> values = new Stack<int>();
             string[] tokens = Regex.Split(expression, "(\\()|(\\))|(-)|(\\+)|(\\*)|(/)");
-            for (int i = 0; i < tokens.Length; i++)
+            foreach (string token in tokens)
             {
-                tokens[i] = tokens[i].Trim();
+                string trimmedToken = token.Trim();
 
                 // Discards white space
-                if (tokens[i] == "")
+                if (trimmedToken == "")
                 {
                     continue;
                 }
+
 
                 try
                 {
-                    int intValue = int.Parse(tokens[i]);
-                    MultiplicationOrDivision(intValue, operators, values);
-                    continue;
-                }
-                catch (FormatException)
-                {
-                    // Checks if the token is a variable and the second parameter isn't null. 
-                    if (char.IsLetter(tokens[i][0]) && variableEvaluator != null)
+                    if (int.TryParse(trimmedToken, out int intValue))
                     {
-                        int varValue = variableEvaluator(tokens[i]);
+                        MultiplicationOrDivision(intValue, operators, values);
+                        continue;
+                    }
+
+                    if (char.IsLetter(trimmedToken[0]) && variableEvaluator != null)
+                    {
+                        for(int i  = 1; i < trimmedToken.Length; i++)
+                        {
+                            if (!char.IsDigit(trimmedToken[trimmedToken.Length-1]))
+                            {throw new ArgumentException("Illegal variable.");}
+                        }
+                        int varValue = variableEvaluator(trimmedToken);
                         MultiplicationOrDivision(varValue, operators, values);
                         continue;
                     }
                 }
-                if (tokens[i] == "+" || tokens[i] == "-")
+                catch (FormatException)
                 {
-                    AdditionOrSubtraction(operators, values);
-                    operators.Push(tokens[i]);
-                    continue;
                 }
-                else if (tokens[i] == "*" || tokens[i] == "/")
+                if (trimmedToken == "+" || trimmedToken == "-" || trimmedToken == "*" || trimmedToken == "/" || trimmedToken == "(")
                 {
-                    operators.Push(tokens[i]);
-                    continue;
+                    if(trimmedToken == "+" || trimmedToken == "-")
+                    { AdditionOrSubtraction(operators, values);}
+                    operators.Push(trimmedToken);
                 }
-                else if (tokens[i] == "(")
-                {
-                    operators.Push(tokens[i]);
-                    continue;
-                }
-                else if (tokens[i] == ")")
+                //else if (trimmedToken == "*" || trimmedToken == "/" || trimmedToken == "(")
+                //{
+                //    operators.Push(trimmedToken);
+                //    continue;
+                //}
+                //else if (trimmedToken == "(")
+                //{
+                //    operators.Push(trimmedToken);
+                //    continue;
+                //}
+                else if (trimmedToken == ")")
                 {
                     RightParenthesis(operators, values);
-                    continue;
                 }
                 else
                 {
@@ -100,7 +107,7 @@ namespace FormulaEvaluator
             }
             while (operators.Count > 0)
             {
-                if (operators.Peek() == "(")
+                if (operators.OnTop("("))
                 {
                     throw new ArgumentException("Check the expression, do your parentheses match?");
                 }
@@ -128,24 +135,16 @@ namespace FormulaEvaluator
         /// <exception cref="ArgumentException"> when a number is being divided by zero </exception>
         private static void MultiplicationOrDivision(int value, Stack<string> operators, Stack<int> values)
         {
-            if (operators.Count > 0 && (operators.Peek() == "*" || operators.Peek() == "/"))
+            if (operators.OnTop("*") || operators.OnTop("/"))
             {
                 if (values.Count > 0)
                 {
                     int valueTwo = values.Pop();
-                    if (operators.Peek() == "/" && value == 0)
+                    if (operators.OnTop("/") && value == 0)
                     {
                         throw new ArgumentException("Division by zero error");
                     }
-                    int answer;
-                    if (operators.Pop() == "*")
-                    {
-                        answer = valueTwo * value;
-                    }
-                    else
-                    {
-                        answer = valueTwo / value;
-                    }
+                    int answer = (operators.Pop() == "*") ? valueTwo * value : valueTwo / value;
                     values.Push(answer);
                 }
             }
@@ -162,21 +161,13 @@ namespace FormulaEvaluator
         /// <param name="values"> A stack holding integers </param>
         private static void AdditionOrSubtraction(Stack<string> operators, Stack<int> values)
         {
-            if (operators.Count > 0 && (operators.Peek() == "+" || operators.Peek() == "-"))
+            if (operators.OnTop("+") || operators.OnTop("-"))
             {
                 if (values.Count >= 2)
                 {
                     int rightValue = values.Pop();
                     int leftValue = values.Pop();
-                    int answer;
-                    if (operators.Pop() == "+")
-                    {
-                        answer = leftValue + rightValue;
-                    }
-                    else
-                    {
-                        answer = leftValue - rightValue;
-                    }
+                    int answer = (operators.Pop() == "+") ? leftValue + rightValue : leftValue - rightValue;
                     values.Push(answer);
                 }
             }
@@ -191,37 +182,30 @@ namespace FormulaEvaluator
         /// <exception cref="ArgumentException"> if a number is being divided by zero or parentheses don't match </exception>
         private static void RightParenthesis(Stack<string> operators, Stack<int> values)
         {
-            while (operators.Count > 0 && operators.Peek() != "(")
+            while (operators.Count > 0 && !operators.OnTop("("))
             {
-                if (operators.Peek() == "+" || operators.Peek() == "-")
+                if (operators.OnTop("+") || operators.OnTop("-"))
                 {
                     AdditionOrSubtraction(operators, values);
                 }
-                else if (operators.Peek() == "*" || operators.Peek() == "/")
+                else if (operators.OnTop("*") || operators.OnTop("/"))
                 {
                     if (values.Count >= 2)
                     {
-                        int rightValue = values.Pop();
-                        int leftValue = values.Pop();
+                        MultiplicationOrDivision(values.Pop(), operators, values);
+                        //int rightValue = values.Pop();
+                        //int leftValue = values.Pop();
 
-                        if (operators.Peek() == "/" && rightValue == 0)
-                        {
-                            throw new ArgumentException("Division by zero error");
-                        }
-                        int answer;
-                        if (operators.Pop() == "*")
-                        {
-                            answer = leftValue * rightValue;
-                        }
-                        else
-                        {
-                            answer = leftValue / rightValue;
-                        }
-                        values.Push(answer);
+                        //if (operators.OnTop("/") && rightValue == 0)
+                        //{
+                        //    throw new ArgumentException("Division by zero error");
+                        //}
+                        //int answer = (operators.Pop() == "*") ? leftValue * rightValue : leftValue / rightValue;
+                        //values.Push(answer);
                     }
                 }
             }
-            if (operators.Count > 0 && operators.Peek() == "(")
+            if (operators.OnTop("("))
             {
                 operators.Pop();
             }
@@ -229,6 +213,16 @@ namespace FormulaEvaluator
             {
                 throw new ArgumentException("'(' isn't found where expected");
             }
+        }
+        /// <summary>
+        /// This extension returns true if the stack is not empty and the top of the stack matches the value parameter; false otherwise.
+        /// </summary>
+        /// <param name="stack"> The stack to check for non-empty and if it contains the targeted value at the top. </param>
+        /// <param name="value"> The string we are trying to find. </param>
+        /// <returns> true if the string is found; false otherwise </returns>
+        public static bool OnTop(this Stack<string> stack, string value)
+        {
+            return stack.TryPeek(out string top) && top == value;
         }
     }
 }
