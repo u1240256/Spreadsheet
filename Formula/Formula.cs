@@ -15,7 +15,22 @@
 // Change log:
 //  (Version 1.2) Changed the definition of equality with regards
 //                to numeric tokens
-
+/// <summary>
+/// Author:    Ethan D Nguyen
+/// Partner:   None
+/// Date:      02/06/2024
+/// Course:    CS 3500, University of Utah, School of Computing
+/// Copyright: CS 3500 and Ethan Nguyen - This work may not 
+///            be copied for use in Academic Coursework.
+///
+/// I, Ethan Nguyen, certify that I wrote this code from some basic starter code given and
+/// did not copy it in part or whole from another source.  All 
+/// references used in the completion of the assignments are cited 
+/// in my README file.
+///
+/// File Contents
+/// Contains code for formula class.  
+/// </summary>
 
 using System;
 using System.Collections.Generic;
@@ -121,15 +136,15 @@ namespace SpreadsheetUtilities
 
             foreach (string token in tokens)
             {
-            
                 try
                 {
+                    // Checks for scientific notation or double. 
                     if (double.TryParse(token, out double doubleValue))
                     {
                         MultiplicationOrDivision(doubleValue, operators, values);
                         continue;
                     }
-
+                    // Checks if the token is a variable.
                    else if (char.IsLetter(token[0]) && lookup != null)
                     {
                         double varValue = lookup(token);
@@ -169,9 +184,9 @@ namespace SpreadsheetUtilities
         /// 2 * 3 = 6 in the event "*" is at the top of the operator stack and three is the current token we are on.
         /// Two is the value currently on the top of the value stack 
         /// </example>
-        /// <param name="value"> An integer representing the current token being processed</param>
+        /// <param name="value"> A double representing the current token being processed</param>
         /// <param name="operators"> A stack holding strings that match "*,/,+, -, (, ) </param>
-        /// <param name="values"> A stack holding integers </param>
+        /// <param name="values"> A stack holding doubles </param>
         /// <exception cref="ArgumentException"> when a number is being divided by zero </exception>
         private static void MultiplicationOrDivision(double value, Stack<string> operators, Stack<double> values)
         {
@@ -194,7 +209,7 @@ namespace SpreadsheetUtilities
         /// on the top two elements of the value stack. Some edge cases to consider are if the operator stack is empty or value stack has less than two values.
         /// </summary>
         /// <param name="operators"> A stack holding strings that match "*,/,+, -, (, ). </param>
-        /// <param name="values"> A stack holding integers </param>
+        /// <param name="values"> A stack holding doubles. </param>
         private static void AdditionOrSubtraction(Stack<string> operators, Stack<double> values)
         {
             if (operators.OnTop("+") || operators.OnTop("-"))
@@ -211,11 +226,11 @@ namespace SpreadsheetUtilities
         /// <summary>
         /// This helper method follows the steps in order when a ")" token is encountered. First it makes sure the stacks have values before checking
         /// the top of the stacks to perform the correct operation. Afterward it cleans up the operator stack by removing the "(" element. Edge cases to beware
-        /// are the division by zero error, empty stacks, or parentheses don't match. 
+        /// are the division by zero error or values stack is missing elements or empty. 
         /// </summary>
         /// <param name="operators"> A stack holding strings that match "*,/,+, -, (, ). </param>
-        /// <param name="values">  A stack holding integers. </param>
-        /// <exception cref="ArgumentException"> if a number is being divided by zero or parentheses don't match </exception>
+        /// <param name="values">  A stack holding doubles. </param>
+        /// <exception cref="ArgumentException"> if a number is being divided by zero. </exception>
         private static void OperationsAlgorithim(Stack<string> operators, Stack<double> values)
         {
             while (operators.Count > 0 && !operators.OnTop("("))
@@ -413,6 +428,18 @@ namespace SpreadsheetUtilities
                 }
             }
         }
+        /// <summary>
+        /// This private helper methods checks for all the syntax rules before creating a valid immutable formula. The cases it checks for are equal parentheses,
+        /// at least one token, only accepts: operators, parentheses. variables, doubles, and scientific notation. When legal tokens are processed they are also
+        /// normalized and validated. This method also checks for parenthesis/operator following rule, variable/number following rule, the first token has to be 
+        /// (, variable, or number, and ), variable, or number for last token. Some edge cases to consider are when these rules are broken illegal token, mismatching
+        /// parentheses, incorrect first/last token, and empty formulas. 
+        /// </summary>
+        /// <param name="formula"> The string to check if it follows the syntax rules.</param>
+        /// <param name="normalize"> The function delegate that is applied to each token in order to get its canonical form. </param>
+        /// <param name="isValid"> The function delegate that specifies certain specifications outside already defined syntax rules. </param>
+        /// <returns> A list of strings containing the legal tokens. </returns>
+        /// <exception cref="FormulaFormatException"> When any of the edge cases stated above are met. </exception>
         private static List<string> ValidityCheck(string formula, Func<string, string> normalize, Func<string, bool> isValid)
         {
             // Empty tokens case
@@ -482,7 +509,8 @@ namespace SpreadsheetUtilities
             if (!Regex.IsMatch(tokens[tokens.Count - 1], @"\)|[a-zA-Z_](?: [a-zA-Z_]|\d)*|(?:\d+\.\d*|\d*\.\d+|\d+)(?:[eE][\+-]?\d+)?"))
             { throw new FormulaFormatException("The last token in the expression must be a number, variable or close parentheses" + tokens[tokens.Count - 1]); }
             return tokens;
-        }
+        }/// <summary> A getter method that allows access to validFormula variable in formula class.</summary>
+         /// <returns> the validFormula variable as a list of strings.  </returns>
         public List<string> GetValidFormula
         {
             get { return validFormula; }
@@ -523,6 +551,9 @@ namespace SpreadsheetUtilities
     /// </summary>
     public string Reason { get; private set; }
   }
+    /// <summary>
+    /// A class containing extensions for the stack class. 
+    /// </summary>
     public static class StackExtensions
     {    /// <summary>
         /// This extension returns true if the stack is not empty and the top of the stack matches the value parameter; false otherwise.
