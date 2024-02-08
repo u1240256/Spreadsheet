@@ -2,6 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Newtonsoft.Json.Linq;
 using SpreadsheetUtilities;
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 namespace FormulaTests
 {
@@ -206,11 +207,90 @@ namespace FormulaTests
             Formula f = new Formula("1/0");
             Assert.IsInstanceOfType(f.Evaluate(s => 0), typeof(FormulaError));
         }
-        //[TestMethod()]
-        //public void TestComplex1()
-        //{
-        //    Formula f = new Formula("y1*3-8/2+4*(8-9*2)/14*x7");
-        //    Assert.AreEqual(5.14285714285714, (double)f.Evaluate(s => (s == "x7") ? 1 : 4), 1e-9);
-        //}
+        [TestMethod(), Timeout(2000)]
+        public void TestGetVariablesNone()
+        {
+            Formula f = new Formula("2*5");
+            Assert.IsFalse(f.GetVariables().GetEnumerator().MoveNext());
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestVariableCaseOne()
+        {
+            Formula f = new Formula("2+YZ3" ,s => s.ToLower(), s => true);
+            List<string> actual = new List<string>(f.GetVariables());
+            HashSet<string> expected = new HashSet<string>() { "yz3" };
+            Assert.IsTrue(expected.SetEquals(actual));
+        }
+
+        [TestMethod(), Timeout(2000)]
+        public void TestGetVariablesMultiple()
+        {
+            Formula f = new Formula("2+YZ3+Zx3*aA3", s => s.ToLower(), s => true);
+            List<string> actual = new List<string>(f.GetVariables());
+            HashSet<string> expected = new HashSet<string>() { "yz3", "zx3", "aa3" };
+            Assert.IsTrue(expected.SetEquals(actual));
+        }
+
+        [TestMethod(), Timeout(2000)]
+        public void TestGetVariablesDuplicates()
+        {
+            Formula f = new Formula("2+YZ3+yz3*aA3", s => s.ToLower(), s => true);
+            List<string> actual = new List<string>(f.GetVariables());
+            HashSet<string> expected = new HashSet<string>() { "yz3", "aa3" };
+            Assert.IsTrue(expected.SetEquals(actual));
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestToStringNormalCase() {
+            Formula f = new Formula("2 + YZ3 + yz3 * aA3", s => s.ToLower(), s => true);
+            string expected = "2+yz3+yz3*aa3";
+            Assert.AreEqual(expected, f.ToString());
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestEqualsNormalCase()
+        {
+            Formula formula1 = new Formula("A1+A2", s => s.ToLower(), s => true);
+            Formula formula2 = new Formula("a1+a2");
+            Assert.IsTrue(formula1.Equals(formula2));
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestEqualsWithSpace()
+        {
+            Formula formula1 = new Formula("A1+A2", s => s.ToLower(), s => true);
+            Formula formula2 = new Formula("            a1    +      a2       ");
+            Assert.IsTrue(formula1.Equals(formula2));
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestEqualsDoubleAndNormalizeVariable()
+        {
+            Formula formula1 = new Formula("1.3 + a21 + 4.600000");
+            Formula formula2 = new Formula("1.3000000000000 +A21 + 4.6", s => s.ToLower(), s => true);
+            Assert.IsTrue(formula1.Equals(formula2));
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestEqualsScientificNotationAndNormalizeVariable()
+        {
+            Formula formula1 = new Formula("5e-5 + a21 + 4.600000");
+            Formula formula2 = new Formula("0.00005000000 +   A21 + 4.6", s => s.ToLower(), s => true);
+            Assert.IsTrue(formula1.Equals(formula2));
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestEqualsNull()
+        {
+            Formula formula1 = new Formula("5e-5 + a21 + 4.600000");
+            Assert.IsFalse(formula1.Equals(null));
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestEqualsNotFormula()
+        {
+            Formula formula1 = new Formula("5e-5 + a21 + 4.600000");
+            Assert.IsFalse(formula1.Equals("2")) ;
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestEqualsDifferentCounts()
+        {
+            Formula formula1 = new Formula("5e-5 + a21 + 4.600000");
+            Formula formula2 = new Formula("0.00005000000 +   a21 + 4.6 + 5.2");
+            Assert.IsFalse(formula1.Equals(formula2));
+        }
     }
 }
