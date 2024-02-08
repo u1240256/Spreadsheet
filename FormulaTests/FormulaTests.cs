@@ -369,6 +369,42 @@ namespace FormulaTests
             Formula formula2 = new Formula("0.00005000000 +   A21 + 4.6", s => s.ToLower(), s => true);
             Assert.IsTrue(formula1.GetHashCode() == formula2.GetHashCode());
         }
-
+        [TestMethod(), Timeout(2000)]
+        public void TestEvaluateUnknownVariable()
+        {
+            Formula f = new Formula("x4");
+            Assert.IsInstanceOfType(f.Evaluate(s => { throw new ArgumentException("Unknown variable"); }), typeof(FormulaError));
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestEvaluateNormalCase()
+        {
+            Formula f = new Formula("(1.3*A)+5.2/2+z");
+            Assert.AreEqual(7.5, (double)f.Evaluate(s => (s == "A") ? 2 : 2.3), 1e-9);
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestEvaluateScientificNotation()
+        {
+            Formula f = new Formula("(((5e-5 + a21 - 4.600000)))+((1.56*2.3)/5)-4");
+            double result = (double)f.Evaluate(s => (s == "a21") ? 2 : 2.3);
+            Assert.AreEqual(-5.88235, (double)f.Evaluate(s => (s == "a21") ? 2 : 2.3), 1e-9);
+        }
+        [TestMethod(), Timeout(1000000)]
+        public void TestEvaluateRightParentheses()
+        {
+            Formula f = new Formula("A1*(A+(B-(C/(Y/Z))))", s => s.ToLower(), s => true);
+            Assert.AreEqual(2.3, (double)f.Evaluate(s => (s == "a1" || s == "a" || s == "z") ? 2.3 : 1), 1e-9);
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestEvaluateSimple()
+        {
+            Formula f = new Formula("2+(5*8/2)");
+            Assert.AreEqual(22, (double)f.Evaluate(s => (s == "a1" || s == "a" || s == "z") ? 2.3 : 1), 1e-9);
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestDivisionByZeroAtEnd()
+        {
+            Formula f = new Formula("(7+3)/(4-4)");
+            Assert.IsInstanceOfType(f.Evaluate(s => 0), typeof(FormulaError));
+        }
     }
 }

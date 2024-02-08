@@ -141,15 +141,23 @@ namespace SpreadsheetUtilities
                 {return new FormulaError("Division by zero error. Check formula.");}
                 if (token == "+" || token == "-" || token == "*" || token == "/" || token == "(")
                 {
-                    if (token == "+" || token == "-")
+                    if(token == "+" || token == "-")
                     { AdditionOrSubtraction(operators, values); }
                     operators.Push(token);
+                    continue;
                 }
-                else if (token == ")")
-                {RightParenthesis(operators, values);}
+                if (token == ")")
+                {
+                    OperationsAlgorithim(operators, values);
+                }
             }
             while (operators.Count > 0)
-            {AdditionOrSubtraction(operators, values);}
+            {
+                try
+                {OperationsAlgorithim(operators, values);}
+                catch (ArgumentException)
+                { return new FormulaError("Division by zero error. Check formula."); }
+            }
             return values.Pop();
         }
         /// <summary>
@@ -208,22 +216,45 @@ namespace SpreadsheetUtilities
         /// <param name="operators"> A stack holding strings that match "*,/,+, -, (, ). </param>
         /// <param name="values">  A stack holding integers. </param>
         /// <exception cref="ArgumentException"> if a number is being divided by zero or parentheses don't match </exception>
-        private static void RightParenthesis(Stack<string> operators, Stack<double> values)
+        private static void OperationsAlgorithim(Stack<string> operators, Stack<double> values)
         {
             while (operators.Count > 0 && !operators.OnTop("("))
             {
-                if (operators.OnTop("+") || operators.OnTop("-"))
-                {AdditionOrSubtraction(operators, values);}
-                else if (operators.OnTop("*") || operators.OnTop("/"))
+                if (values.Count < 2)
+                { return; }
+                double rightValue = values.Pop();
+                double leftValue = values.Pop();
+                double result = 0;
+
+                switch (operators.Pop())
                 {
-                    if (values.Count >= 2)
-                    {MultiplicationOrDivision(values.Pop(), operators, values);}
+                    case "+":
+                        result = leftValue + rightValue;
+                        break;
+                    case "-":
+                        result = leftValue - rightValue;
+                        break;
+                    case "*":
+                        result = leftValue * rightValue;
+                        break;
+                    case "/":
+                        try
+                        {
+                            if (rightValue == 0)
+                            { throw new ArgumentException("Division by zero."); }
+                        }
+                        catch (ArgumentException)
+                        { throw new ArgumentException("Division by zero."); }
+                        result = leftValue / rightValue;
+                        break;
                 }
+                values.Push(result);
             }
             if (operators.OnTop("("))
-            {operators.Pop();}
+            {
+                operators.Pop();
+            }
         }
-
         /// <summary>
         /// Enumerates the normalized versions of all of the variables that occur in this 
         /// formula.  No normalization may appear more than once in the enumeration, even 
