@@ -13,10 +13,12 @@ Copyright:  CS 3500 and Ethan Nguyen - This work may not be copied for use in Ac
 
 The Spreadsheet program is currently capable of using infix notation to compute expressions and utilizes a delegate to look up variable values when they exist. 
 The Spreadsheet is also capable of correctly ordering the computation across all the cells. If a relationship exists between cells the program is able to 
-correctly identify that relationship. Future extensions may include a graphical user interface (GUI).
+correctly identify that relationship. The infix algorithm has been updated to take doubles as well as scientific notation. More delegates are added to normalize
+and validate formulas that follow syntax specifications. Future extensions may include a graphical user interface (GUI).
 
 # Time Expenditures:
 
     1. Assignment One:   Predicted Hours:  10    Actual Hours:   12 Note: Spent some extra time getting familiar with C# and Visual studios. 
-    2. Assignment Two:   Predicted Hours:  10    Actual Hours:   9  Note: Spent an extra hour learning MS tests and Fine Code Coverage. 
+    2. Assignment Two:   Predicted Hours:  10    Actual Hours:   9  Note: Spent an extra hour learning MS tests and Fine Code Coverage.
+    3. Assignment Three: Predicted Hours:  10    Actual Hours:   12 Note: Spent majority of the time fixing assignment one's algorithm. 
    
