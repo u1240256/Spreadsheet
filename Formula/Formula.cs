@@ -342,7 +342,15 @@ namespace SpreadsheetUtilities
         /// </summary>
         public override int GetHashCode()
         {
-            return 0;
+            StringBuilder sb = new StringBuilder();
+            List<string> tokens = this.validFormula;
+            for (int i = 0; i < tokens.Count; i++)
+            {
+                if (double.TryParse(tokens[i], out double doubleValue))
+                {tokens[i] = doubleValue.ToString();}
+                sb.Append(tokens[i]);
+            }
+            return sb.ToString().GetHashCode();
         }
 
         /// <summary>

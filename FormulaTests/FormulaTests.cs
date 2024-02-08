@@ -341,5 +341,34 @@ namespace FormulaTests
             Formula formula2 = new Formula("4e-1");
             Assert.IsFalse(formula1 != formula2);
         }
+        [TestMethod(), Timeout(2000)]
+        public void TestHashCodeNormalCase()
+        {
+            Formula formula1 = new Formula("A1+A2", s => s.ToLower(), s => true);
+            Formula formula2 = new Formula("a1+a2");
+            Assert.IsTrue(formula1.GetHashCode() == formula2.GetHashCode());
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestHashCodeDifferentDecimals()
+        {
+            Formula formula1 = new Formula("5e-5 + a21 + 4.600000");
+            Formula formula2 = new Formula("0.000005000000 +   a21 + 4.6");
+            Assert.IsTrue(formula1.GetHashCode() != formula2.GetHashCode());
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestHashCodeDifferentStrings()
+        {
+            Formula formula1 = new Formula("A1+A2");
+            Formula formula2 = new Formula("a1+a2");
+            Assert.IsTrue(formula1.GetHashCode() != formula2.GetHashCode());
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestHashCodeComplex()
+        {
+            Formula formula1 = new Formula("5e-5 + a21 + 4.600000");
+            Formula formula2 = new Formula("0.00005000000 +   A21 + 4.6", s => s.ToLower(), s => true);
+            Assert.IsTrue(formula1.GetHashCode() == formula2.GetHashCode());
+        }
+
     }
 }
