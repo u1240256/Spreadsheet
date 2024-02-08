@@ -78,5 +78,127 @@ namespace FormulaTests
             Formula f = new Formula("A222 + 3", s => s.ToLower(), s => true);
             CollectionAssert.AreEqual(expected, f.ValidFormula);
         }
+        [TestMethod()]
+        [ExpectedException(typeof(FormulaFormatException))]
+        public void TestMismatchingParenthesesInFormula()
+        {
+            new Formula("((a)", s => s.ToLower(), s => true);
+        }
+        [TestMethod()]
+        [ExpectedException(typeof(FormulaFormatException))]
+        public void TestMismatchingParenthesesInFormulaCaseTwo()
+        {
+            new Formula("(a))", s => s.ToLower(), s => true);
+        }
+        [TestMethod()]
+        [ExpectedException(typeof(FormulaFormatException))]
+        public void TestIllegalParenthesesAfterOpenParentheses()
+        {
+            new Formula("()", s => s.ToLower(), s => true);
+        }
+        [TestMethod()]
+        [ExpectedException(typeof(FormulaFormatException))]
+        public void TestIllegalOperatorAfterOpenParentheses()
+        {
+            new Formula("(+)", s => s.ToLower(), s => true);
+        }
+        [TestMethod()]
+        [ExpectedException(typeof(FormulaFormatException))]
+        public void TestIllegalCloseParenthesesAfterOperator()
+        {
+            new Formula("+)", s => s.ToLower(), s => true);
+        }
+        [TestMethod()]
+        [ExpectedException(typeof(FormulaFormatException))]
+        public void TestIllegalOpenParenthesesAfterOperator()
+        {
+            new Formula("+(", s => s.ToLower(), s => true);
+        }
+        [TestMethod()]
+        [ExpectedException(typeof(FormulaFormatException))]
+        public void TestIllegalParenthesesAfterNumber()
+        {
+            new Formula("1(", s => s.ToLower(), s => true);
+        }
+        [TestMethod()]
+        [ExpectedException(typeof(FormulaFormatException))]
+        public void TestIllegalVariableAfterNumber()
+        {
+            new Formula("1A", s => s.ToLower(), s => true);
+        }
+        [TestMethod()]
+        [ExpectedException(typeof(FormulaFormatException))]
+        public void TestIllegalNumberAfterNumber()
+        {
+            new Formula("1 1", s => s.ToLower(), s => true);
+        }
+        [TestMethod()]
+        [ExpectedException(typeof(FormulaFormatException))]
+        public void TestIllegalNumberAfterVariable()
+        {
+            new Formula("A 1", s => s.ToLower(), s => true);
+        }
+        [TestMethod()]
+        [ExpectedException(typeof(FormulaFormatException))]
+        public void TestIllegalParenthesesAfterVariable()
+        {
+            new Formula("A(", s => s.ToLower(), s => true);
+        }
+        [TestMethod()]
+        [ExpectedException(typeof(FormulaFormatException))]
+        public void TestIllegalVariableAfterVariable()
+        {
+            new Formula("A A", s => s.ToLower(), s => true);
+        }
+        [TestMethod()]
+        [ExpectedException(typeof(FormulaFormatException))]
+        public void TestIllegalVariableAfterParenthesis()
+        {
+            new Formula("()A", s => s.ToLower(), s => true);
+        }
+        [TestMethod()]
+        [ExpectedException(typeof(FormulaFormatException))]
+        public void TestIllegalNumberAfterParenthesis()
+        {
+            new Formula("()2", s => s.ToLower(), s => true);
+        }
+        [TestMethod()]
+        [ExpectedException(typeof(FormulaFormatException))]
+        public void TestIllegalParenthesisAfterParenthesis()
+        {
+            new Formula("()(", s => s.ToLower(), s => true);
+        }
+        [TestMethod()]
+        [ExpectedException(typeof(FormulaFormatException))]
+        public void TestIllegalFirstToken()
+        {
+            new Formula("+", s => s.ToLower(), s => true);
+        }
+        [TestMethod()]
+        [ExpectedException(typeof(FormulaFormatException))]
+        public void TestIllegalLastToken()
+        {
+            new Formula("A+", s => s.ToLower(), s => true);
+        }
+        [TestMethod()]
+        public void TestOperatorAfterVar()
+        {
+            new Formula("A*1", s => s.ToLower(), s => true);
+        }
+        [TestMethod()]
+        public void TestOperatorAfterNumber()
+        {
+            new Formula("1+1", s => s.ToLower(), s => true);
+        }
+        [TestMethod()]
+        public void TestValidSyntaxCreatingFormula()
+        {
+            new Formula("(((1+(2)+a+4)))", s => s.ToLower(), s => true);
+        }
+        [TestMethod()]
+        public void TestValidSyntaxCreatingFormulaCaseTwo()
+        {
+            new Formula("A   * A  ", s => s.ToLower(), s => true);
+        }
     }
 }

@@ -24,6 +24,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace SpreadsheetUtilities
 {
@@ -234,28 +235,72 @@ namespace SpreadsheetUtilities
         }
         private static List<string> ValidityCheck(string formula, Func<string, string> normalize, Func<string, bool> isValid)
         {
+            // Empty tokens case
             if (string.IsNullOrEmpty(formula))
-            {
-                throw new FormulaFormatException("The formula cannot be empty. Add at least one valid token while following formula syntax.");
-            }
+            {throw new FormulaFormatException("The formula cannot be empty. Add at least one valid token while following formula syntax.");}
+
             List<string> tokens = GetTokens(formula).ToList<string>();
+            int openParentheses = 0;
+            int closeParentheses = 0;
+            
             try
             {
                 for (int i = 0; i < tokens.Count; i++)
                 {
                     string currentToken = tokens[i];
-                    if (Regex.IsMatch(currentToken, @"^[\(\)+\-\*/]|\d+(\.\d+)?([eE][\+-]?\d+)?$"))
+                    // Checks if tokens are variable, double, operator, or parentheses. 
+                    if (Regex.IsMatch(currentToken, @"\(|\)|[\+\-*/]|\d+(\.\d+)?([eE][\+-]?\d+)?|[a-zA-Z_](?: [a-zA-Z_]|\d)*|(?:\d+\.\d*|\d*\.\d+|\d+)(?:[eE][\+-]?\d+)?"))
                     {
                         tokens[i] = normalize(currentToken);
+                        //Checks if token is valid 
                         if (!isValid(tokens[i]))
                         { throw new FormulaFormatException(currentToken + " is not a valid token defined by the IsValid delegate."); }
                     }
-                    else if (!Regex.IsMatch(currentToken, @"^[\(\)+\-\*/]|\d+(\.\d+)?([eE][\+-]?\d+)?$"))
+                    // Illegal token case
+                    else if (!Regex.IsMatch(currentToken, @"\(|\)|[\+\-*/]|\d+(\.\d+)?([eE][\+-]?\d+)?|[a-zA-Z_](?: [a-zA-Z_]|\d)*|(?:\d+\.\d*|\d*\.\d+|\d+)(?:[eE][\+-]?\d+)?"))
                     {    throw new FormulaFormatException(currentToken + " is illegal. Replace the token with an allowed token."); }
                 }
             }
             catch (FormulaFormatException) 
             { throw new FormulaFormatException("This token is illegal. Enter an accepted value or update the IsValid delegate."); }
+
+            for (int i = 0; i < tokens.Count; i++)
+            {
+                string current = tokens[i];
+                string next = (i < tokens.Count - 1) ? tokens[i + 1] : "";
+                
+                if (current == "(" || Regex.IsMatch(current, @"^[\+\-\*/]$"))
+                {
+                    if (current == "(")
+                    {openParentheses++;}
+
+                    // Checks parenthesis/operator following rule
+                    if (next != "" && !Regex.IsMatch(next, @"\(|[a-zA-Z_](?: [a-zA-Z_]|\d)*|(?:\d+\.\d*|\d*\.\d+|\d+)(?:[eE][\+-]?\d+)?"))
+                    {throw new FormulaFormatException("Invalid token following '(' or operator: " + next);}
+                }
+                else if (Regex.IsMatch(current, @"\)|[a-zA-Z_](?: [a-zA-Z_]|\d)*|(?:\d+\.\d*|\d*\.\d+|\d+)(?:[eE][\+-]?\d+)?")){
+                    if (current == ")")
+                    { closeParentheses++; }
+
+                    // Checks additional following rule.
+                    if (next != "" && !Regex.IsMatch(next, @"\)|[\+\-*/]"))
+                    { throw new FormulaFormatException("Invalid token following ')', number or variable: " + next); }
+                }
+                // Checks if there are too many ) relative to (. 
+                if(closeParentheses > openParentheses)
+                { throw new FormulaFormatException("Too many close parentheses check expression."); }
+            }
+            // Checks if ( and ) match
+            if(closeParentheses != openParentheses)
+            { throw new FormulaFormatException("Parentheses don't match check expression."); }
+
+            // Checks if the first token is a (, variable, or number. 
+            if (!Regex.IsMatch(tokens[0], @"\(|[a-zA-Z_](?: [a-zA-Z_]|\d)*|(?:\d+\.\d*|\d*\.\d+|\d+)(?:[eE][\+-]?\d+)?"))
+            { throw new FormulaFormatException("The first token in the expression must be a number, variable or open parentheses" + tokens[0]); }
+
+            // Checks if the last token is a ), variable, or number. 
+            if (!Regex.IsMatch(tokens[tokens.Count - 1], @"\)|[a-zA-Z_](?: [a-zA-Z_]|\d)*|(?:\d+\.\d*|\d*\.\d+|\d+)(?:[eE][\+-]?\d+)?"))
+            { throw new FormulaFormatException("The last token in the expression must be a number, variable or close parentheses" + tokens[tokens.Count - 1]); }
             return tokens;
         }
         public List<string> ValidFormula
