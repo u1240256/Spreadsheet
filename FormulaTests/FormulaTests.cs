@@ -50,7 +50,7 @@ namespace FormulaTests
         [ExpectedException(typeof(FormulaFormatException))]
         public void TestInvalidExpressionInFormulaWhenCreatingConstructor()
         {
-             new Formula("A2 @ + 3", s => s.ToLower(), s => true);
+            new Formula("A2 @ + 3", s => s.ToLower(), s => true);
         }
         [TestMethod()]
         [ExpectedException(typeof(FormulaFormatException))]
@@ -199,6 +199,23 @@ namespace FormulaTests
         public void TestValidSyntaxCreatingFormulaCaseTwo()
         {
             new Formula("A   * A  ", s => s.ToLower(), s => true);
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestDivideByZero()
+        {
+            Formula f = new Formula("1/0");
+            Assert.IsInstanceOfType(f.Evaluate(s => 0), typeof(FormulaError));
+        }
+        [TestMethod()]
+        public void TestDivideByZeroVars()
+        {
+            Formula f = new Formula("(10 + X1) / (X1 - 2)");
+            Assert.IsInstanceOfType(f.Evaluate(s => 2), typeof(FormulaError));
+        }
+        [TestMethod()]
+        public void TestEqualsComplex()
+        {
+            Formula f1 = new Formula("1e-2 + X5 + 17.00 * 19 ");
         }
     }
 }
