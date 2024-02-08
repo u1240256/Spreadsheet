@@ -259,7 +259,11 @@ namespace SpreadsheetUtilities
         /// </summary>
         public override string ToString()
         {
-            return null;
+            List<string> tokens = this.validFormula;
+            StringBuilder sb = new StringBuilder();
+            foreach (string token in tokens)
+            {sb.Append(token);}
+            return sb.ToString();
         }
 
         /// <summary>
@@ -286,7 +290,34 @@ namespace SpreadsheetUtilities
         /// </summary>
         public override bool Equals(object? obj)
         {
-            return false;
+            if (obj == null || !(obj is Formula))
+            { return false; }
+
+            Formula objectFormula = (Formula)obj;
+            List<string> formula = objectFormula.GetValidFormula;
+
+            if (formula.Count != this.validFormula.Count)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < formula.Count; i++)
+            {
+                try
+                {
+                    if (double.TryParse(formula[i], out double doubleValue) && double.TryParse(this.validFormula[i], out double doubleValueTwo))
+                    {
+                        if (doubleValue != doubleValueTwo)
+                        { return false; }
+                    }
+                }
+                catch (Exception) {
+                    if (formula[i] != this.validFormula[i])
+                    {return false;}
+                }
+            }
+
+            return true;
         }
 
         /// <summary>
