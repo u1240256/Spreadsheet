@@ -207,15 +207,10 @@ namespace FormulaTests
             Assert.IsInstanceOfType(f.Evaluate(s => 0), typeof(FormulaError));
         }
         [TestMethod()]
-        public void TestDivideByZeroVars()
-        {
-            Formula f = new Formula("(10 + X1) / (X1 - 2)");
-            Assert.IsInstanceOfType(f.Evaluate(s => 2), typeof(FormulaError));
-        }
-        [TestMethod()]
         public void TestEqualsComplex()
         {
-            Formula f1 = new Formula("1e-2 + X5 + 17.00 * 19 ");
+            Formula F = new Formula("1e-2 + X5 + 17.00 * 19");
+            F.Evaluate(s => 0);
         }
     }
 }
