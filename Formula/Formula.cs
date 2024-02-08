@@ -121,65 +121,35 @@ namespace SpreadsheetUtilities
 
             foreach (string token in tokens)
             {
-                string trimmedToken = token.Trim();
-
-                // Discards white space
-                if (trimmedToken == "")
-                {
-                    continue;
-                }
-
-
+            
                 try
                 {
-                    if (int.TryParse(trimmedToken, out int intValue))
+                    if (double.TryParse(token, out double doubleValue))
                     {
-                        MultiplicationOrDivision(intValue, operators, values);
+                        MultiplicationOrDivision(doubleValue, operators, values);
                         continue;
                     }
 
-                    if (char.IsLetter(trimmedToken[0]) && lookup != null)
+                    if (char.IsLetter(token[0]) && lookup != null)
                     {
-                        for (int i = 1; i < trimmedToken.Length; i++)
-                        {
-                            if (!char.IsDigit(trimmedToken[trimmedToken.Length - 1]))
-                            { throw new ArgumentException("Illegal variable."); }
-                        }
-                        double varValue = lookup(trimmedToken);
+                        double varValue = lookup(token);
                         MultiplicationOrDivision(varValue, operators, values);
                         continue;
                     }
                 }
-                catch (FormatException)
+                catch (ArgumentException)
+                {return new FormulaError("Division by zero error. Check formula.");}
+                if (token == "+" || token == "-" || token == "*" || token == "/" || token == "(")
                 {
-                }
-                if (trimmedToken == "+" || trimmedToken == "-" || trimmedToken == "*" || trimmedToken == "/" || trimmedToken == "(")
-                {
-                    if (trimmedToken == "+" || trimmedToken == "-")
+                    if (token == "+" || token == "-")
                     { AdditionOrSubtraction(operators, values); }
-                    operators.Push(trimmedToken);
+                    operators.Push(token);
                 }
-                else if (trimmedToken == ")")
-                {
-                    RightParenthesis(operators, values);
-                }
-                else
-                {
-                    throw new ArgumentException("Illegal token.");
-                }
+                else if (token == ")")
+                {RightParenthesis(operators, values);}
             }
             while (operators.Count > 0)
-            {
-                if (operators.OnTop("("))
-                {
-                    throw new ArgumentException("Check the expression, do your parentheses match?");
-                }
-                AdditionOrSubtraction(operators, values);
-            }
-            if (values.Count != 1)
-            {
-                throw new ArgumentException("More than one value is in the stack.");
-            }
+            {AdditionOrSubtraction(operators, values);}
             return values.Pop();
         }
         /// <summary>
@@ -203,17 +173,13 @@ namespace SpreadsheetUtilities
                 {
                     double valueTwo = values.Pop();
                     if (operators.OnTop("/") && value == 0)
-                    {
-                        throw new ArgumentException("Division by zero error");
-                    }
+                    {throw new ArgumentException("Division by zero error");}
                     double answer = (operators.Pop() == "*") ? valueTwo * value : valueTwo / value;
                     values.Push(answer);
                 }
             }
             else
-            {
-                values.Push(value);
-            }
+            {values.Push(value);}
         }
         /// <summary>
         /// This is a helper method that handles the case when "+" or "-" is at the top of the operator stack. It performs "+"/"-" operation 
@@ -247,25 +213,15 @@ namespace SpreadsheetUtilities
             while (operators.Count > 0 && !operators.OnTop("("))
             {
                 if (operators.OnTop("+") || operators.OnTop("-"))
-                {
-                    AdditionOrSubtraction(operators, values);
-                }
+                {AdditionOrSubtraction(operators, values);}
                 else if (operators.OnTop("*") || operators.OnTop("/"))
                 {
                     if (values.Count >= 2)
-                    {
-                        MultiplicationOrDivision(values.Pop(), operators, values);
-                    }
+                    {MultiplicationOrDivision(values.Pop(), operators, values);}
                 }
             }
             if (operators.OnTop("("))
-            {
-                operators.Pop();
-            }
-            else
-            {
-                throw new ArgumentException("'(' isn't found where expected");
-            }
+            {operators.Pop();}
         }
 
         /// <summary>
@@ -502,9 +458,9 @@ namespace SpreadsheetUtilities
         /// <param name="stack"> The stack to check for non-empty and if it contains the targeted value at the top. </param>
         /// <param name="value"> The string we are trying to find. </param>
         /// <returns> true if the string is found; false otherwise </returns>
-        public static bool OnTop(this Stack<string> stack, string value)
+        public static bool OnTop<T>(this Stack<T> stack, T value) where T : notnull
         {
-            return stack.TryPeek(out string top) && top == value;
+            return stack.TryPeek(out T top) && top.Equals(value);
         }
     }
 }
