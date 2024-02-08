@@ -130,7 +130,7 @@ namespace SpreadsheetUtilities
                         continue;
                     }
 
-                    if (char.IsLetter(token[0]) && lookup != null)
+                   else if (char.IsLetter(token[0]) && lookup != null)
                     {
                         double varValue = lookup(token);
                         MultiplicationOrDivision(varValue, operators, values);
@@ -237,7 +237,14 @@ namespace SpreadsheetUtilities
         /// </summary>
         public IEnumerable<String> GetVariables()
         {
-            return null;
+            List<string> tokens = this.validFormula;
+            HashSet<string> variables = new HashSet<string>();
+            foreach (string token in tokens) 
+            {
+                if (Regex.IsMatch(token, @"[a-zA-Z_](?: [a-zA-Z_]|\d)*"))
+                {variables.Add(token);}
+            }
+            return variables;
         }
 
         /// <summary>

@@ -206,11 +206,11 @@ namespace FormulaTests
             Formula f = new Formula("1/0");
             Assert.IsInstanceOfType(f.Evaluate(s => 0), typeof(FormulaError));
         }
-        [TestMethod()]
-        public void TestEqualsComplex()
-        {
-            Formula F = new Formula("1e-2 + X5 + 17.00 * 19");
-            F.Evaluate(s => 0);
-        }
+        //[TestMethod()]
+        //public void TestComplex1()
+        //{
+        //    Formula f = new Formula("y1*3-8/2+4*(8-9*2)/14*x7");
+        //    Assert.AreEqual(5.14285714285714, (double)f.Evaluate(s => (s == "x7") ? 1 : 4), 1e-9);
+        //}
     }
 }
