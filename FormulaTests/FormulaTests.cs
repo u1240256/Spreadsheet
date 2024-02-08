@@ -280,7 +280,7 @@ namespace FormulaTests
             Assert.IsFalse(formula1.Equals(null));
         }
         [TestMethod(), Timeout(2000)]
-        public void TestEqualsNotFormula()
+        public void TestEqualsFalseNotAFormula()
         {
             Formula formula1 = new Formula("5e-5 + a21 + 4.600000");
             Assert.IsFalse(formula1.Equals("2")) ;
@@ -291,6 +291,55 @@ namespace FormulaTests
             Formula formula1 = new Formula("5e-5 + a21 + 4.600000");
             Formula formula2 = new Formula("0.00005000000 +   a21 + 4.6 + 5.2");
             Assert.IsFalse(formula1.Equals(formula2));
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestEqualsDifferentDoubles()
+        {
+            Formula formula1 = new Formula("5e-5 + a21 + 4.600000");
+            Formula formula2 = new Formula("0.000005000000 +   a21 + 4.6");
+            Assert.IsFalse(formula1.Equals(formula2));
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestDoubleEqualsNormalCase()
+        {
+            Formula formula1 = new Formula("A1+A2", s => s.ToLower(), s => true);
+            Formula formula2 = new Formula("a1+a2");
+            Assert.IsTrue(formula1==formula2);
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestDoubleEqualsNormalFalseCase()
+        {
+            Formula formula1 = new Formula("A1+A2");
+            Formula formula2 = new Formula("a1+a2");
+            Assert.IsFalse(formula1 == formula2);
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestDoubleEqualsDoubleAndScientificNotation()
+        {
+            Formula formula1 = new Formula("0.400000000000000");
+            Formula formula2 = new Formula("4e-1");
+            Assert.IsTrue(formula1 == formula2);
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestNotEqualsNormalCase()
+        {
+            Formula formula1 = new Formula("A1+A2");
+            Formula formula2 = new Formula("a1+a2");
+            Assert.IsTrue(formula1 != formula2);
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestNotEqualsNormalCaseFalse()
+        {
+            Formula formula1 = new Formula("A1+A2" , s => s.ToLower(), s => true);
+            Formula formula2 = new Formula("a1+a2");
+            Assert.IsFalse(formula1 != formula2);
+        }
+        [TestMethod(), Timeout(2000)]
+        public void TestNotEqualsScientificNotationAndDecimal()
+        {
+            Formula formula1 = new Formula("0.400000000000000");
+            Formula formula2 = new Formula("4e-1");
+            Assert.IsFalse(formula1 != formula2);
         }
     }
 }
