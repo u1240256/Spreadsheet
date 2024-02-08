@@ -28,7 +28,7 @@ namespace FormulaTests
             expected.Add("+");
             expected.Add("3");
             Formula f = new Formula("A2 + 3");
-            CollectionAssert.AreEqual(expected, f.ValidFormula);
+            CollectionAssert.AreEqual(expected, f.GetValidFormula);
         }
         [TestMethod()]
         public void TestValidFormulaCreatingConstructorTwo()
@@ -38,7 +38,7 @@ namespace FormulaTests
             expected.Add("+");
             expected.Add("3");
             Formula f = new Formula("A2 + 3", s => s.ToLower(), s => (s == "a2" || s == "+" || s == "3") ? true : false);
-            CollectionAssert.AreEqual(expected, f.ValidFormula);
+            CollectionAssert.AreEqual(expected, f.GetValidFormula);
         }
         [TestMethod()]
         [ExpectedException(typeof(FormulaFormatException))]
@@ -66,7 +66,7 @@ namespace FormulaTests
             expected.Add("+");
             expected.Add("3");
             Formula f = new Formula("AAA2 + 3", s => s.ToLower(), s => true);
-            CollectionAssert.AreEqual(expected, f.ValidFormula);
+            CollectionAssert.AreEqual(expected, f.GetValidFormula);
         }
         [TestMethod()]
         public void TestMoreThanOneNumberVariableWhenCreatingConstructor()
@@ -76,7 +76,7 @@ namespace FormulaTests
             expected.Add("+");
             expected.Add("3");
             Formula f = new Formula("A222 + 3", s => s.ToLower(), s => true);
-            CollectionAssert.AreEqual(expected, f.ValidFormula);
+            CollectionAssert.AreEqual(expected, f.GetValidFormula);
         }
         [TestMethod()]
         [ExpectedException(typeof(FormulaFormatException))]

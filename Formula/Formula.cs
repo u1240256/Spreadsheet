@@ -21,6 +21,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.Design;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -113,7 +114,158 @@ namespace SpreadsheetUtilities
         /// </summary>
         public object Evaluate(Func<string, double> lookup)
         {
-            return null;
+
+            Stack<string> operators = new Stack<string>();
+            Stack<double> values = new Stack<double>();
+            List<string> tokens = this.validFormula;
+
+            foreach (string token in tokens)
+            {
+                string trimmedToken = token.Trim();
+
+                // Discards white space
+                if (trimmedToken == "")
+                {
+                    continue;
+                }
+
+
+                try
+                {
+                    if (int.TryParse(trimmedToken, out int intValue))
+                    {
+                        MultiplicationOrDivision(intValue, operators, values);
+                        continue;
+                    }
+
+                    if (char.IsLetter(trimmedToken[0]) && lookup != null)
+                    {
+                        for (int i = 1; i < trimmedToken.Length; i++)
+                        {
+                            if (!char.IsDigit(trimmedToken[trimmedToken.Length - 1]))
+                            { throw new ArgumentException("Illegal variable."); }
+                        }
+                        double varValue = lookup(trimmedToken);
+                        MultiplicationOrDivision(varValue, operators, values);
+                        continue;
+                    }
+                }
+                catch (FormatException)
+                {
+                }
+                if (trimmedToken == "+" || trimmedToken == "-" || trimmedToken == "*" || trimmedToken == "/" || trimmedToken == "(")
+                {
+                    if (trimmedToken == "+" || trimmedToken == "-")
+                    { AdditionOrSubtraction(operators, values); }
+                    operators.Push(trimmedToken);
+                }
+                else if (trimmedToken == ")")
+                {
+                    RightParenthesis(operators, values);
+                }
+                else
+                {
+                    throw new ArgumentException("Illegal token.");
+                }
+            }
+            while (operators.Count > 0)
+            {
+                if (operators.OnTop("("))
+                {
+                    throw new ArgumentException("Check the expression, do your parentheses match?");
+                }
+                AdditionOrSubtraction(operators, values);
+            }
+            if (values.Count != 1)
+            {
+                throw new ArgumentException("More than one value is in the stack.");
+            }
+            return values.Pop();
+        }
+        /// <summary>
+        /// This is a helper method that handles the case when "*" or "/" is at the top of the operator stack. It performs "*"/"/" operation 
+        /// on the current token and the value currently at the top of the value stack. The edge cases to consider is when dividing by zero or 
+        /// operator/value stack is empty. 
+        /// </summary>
+        /// <example> 
+        /// 2 * 3 = 6 in the event "*" is at the top of the operator stack and three is the current token we are on.
+        /// Two is the value currently on the top of the value stack 
+        /// </example>
+        /// <param name="value"> An integer representing the current token being processed</param>
+        /// <param name="operators"> A stack holding strings that match "*,/,+, -, (, ) </param>
+        /// <param name="values"> A stack holding integers </param>
+        /// <exception cref="ArgumentException"> when a number is being divided by zero </exception>
+        private static void MultiplicationOrDivision(double value, Stack<string> operators, Stack<double> values)
+        {
+            if (operators.OnTop("*") || operators.OnTop("/"))
+            {
+                if (values.Count > 0)
+                {
+                    double valueTwo = values.Pop();
+                    if (operators.OnTop("/") && value == 0)
+                    {
+                        throw new ArgumentException("Division by zero error");
+                    }
+                    double answer = (operators.Pop() == "*") ? valueTwo * value : valueTwo / value;
+                    values.Push(answer);
+                }
+            }
+            else
+            {
+                values.Push(value);
+            }
+        }
+        /// <summary>
+        /// This is a helper method that handles the case when "+" or "-" is at the top of the operator stack. It performs "+"/"-" operation 
+        /// on the top two elements of the value stack. Some edge cases to consider are if the operator stack is empty or value stack has less than two values.
+        /// </summary>
+        /// <param name="operators"> A stack holding strings that match "*,/,+, -, (, ). </param>
+        /// <param name="values"> A stack holding integers </param>
+        private static void AdditionOrSubtraction(Stack<string> operators, Stack<double> values)
+        {
+            if (operators.OnTop("+") || operators.OnTop("-"))
+            {
+                if (values.Count >= 2)
+                {
+                    double rightValue = values.Pop();
+                    double leftValue = values.Pop();
+                    double answer = (operators.Pop() == "+") ? leftValue + rightValue : leftValue - rightValue;
+                    values.Push(answer);
+                }
+            }
+        }
+        /// <summary>
+        /// This helper method follows the steps in order when a ")" token is encountered. First it makes sure the stacks have values before checking
+        /// the top of the stacks to perform the correct operation. Afterward it cleans up the operator stack by removing the "(" element. Edge cases to beware
+        /// are the division by zero error, empty stacks, or parentheses don't match. 
+        /// </summary>
+        /// <param name="operators"> A stack holding strings that match "*,/,+, -, (, ). </param>
+        /// <param name="values">  A stack holding integers. </param>
+        /// <exception cref="ArgumentException"> if a number is being divided by zero or parentheses don't match </exception>
+        private static void RightParenthesis(Stack<string> operators, Stack<double> values)
+        {
+            while (operators.Count > 0 && !operators.OnTop("("))
+            {
+                if (operators.OnTop("+") || operators.OnTop("-"))
+                {
+                    AdditionOrSubtraction(operators, values);
+                }
+                else if (operators.OnTop("*") || operators.OnTop("/"))
+                {
+                    if (values.Count >= 2)
+                    {
+                        MultiplicationOrDivision(values.Pop(), operators, values);
+                    }
+                }
+            }
+            if (operators.OnTop("("))
+            {
+                operators.Pop();
+            }
+            else
+            {
+                throw new ArgumentException("'(' isn't found where expected");
+            }
         }
 
         /// <summary>
@@ -303,7 +455,7 @@ namespace SpreadsheetUtilities
             { throw new FormulaFormatException("The last token in the expression must be a number, variable or close parentheses" + tokens[tokens.Count - 1]); }
             return tokens;
         }
-        public List<string> ValidFormula
+        public List<string> GetValidFormula
         {
             get { return validFormula; }
         }
@@ -343,6 +495,18 @@ namespace SpreadsheetUtilities
     /// </summary>
     public string Reason { get; private set; }
   }
+    public static class StackExtensions
+    {    /// <summary>
+        /// This extension returns true if the stack is not empty and the top of the stack matches the value parameter; false otherwise.
+        /// </summary>
+        /// <param name="stack"> The stack to check for non-empty and if it contains the targeted value at the top. </param>
+        /// <param name="value"> The string we are trying to find. </param>
+        /// <returns> true if the string is found; false otherwise </returns>
+        public static bool OnTop(this Stack<string> stack, string value)
+        {
+            return stack.TryPeek(out string top) && top == value;
+        }
+    }
 }
 
 
