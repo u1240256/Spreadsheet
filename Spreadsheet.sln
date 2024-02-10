@@ -16,15 +16,15 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DependencyGraph", "Dependen
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DependencyGraphTests", "DependencyGraphTests\DependencyGraphTests.csproj", "{8C2ABDFE-9D60-4F0D-A66E-5D8B07B45450}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PS1GradingTests", "PS1GradingTests\PS1GradingTests.csproj", "{0C503543-BB4F-471A-95EE-BA28652AE407}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Formula", "Formula\Formula.csproj", "{5BB450D5-7919-46AA-8D34-1CBBA7492655}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FormulaTests", "FormulaTests\FormulaTests.csproj", "{53A50546-99D9-4BE5-BF00-FB41F5886C5B}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Spreadsheet", "Spreadsheet\Spreadsheet.csproj", "{FB9B96E8-D1D3-4230-8BE6-57CEA741637A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpreadsheetTests", "SpreadsheetTests\SpreadsheetTests.csproj", "{DD4EA0B6-5178-4324-A293-1038FE8485C3}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SpreadsheetTests", "SpreadsheetTests\SpreadsheetTests.csproj", "{DD4EA0B6-5178-4324-A293-1038FE8485C3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AS2_Grading_Tests", "AS2_Grading_Tests\AS2_Grading_Tests.csproj", "{AB3112AF-087E-499C-AD78-863A83D24BE6}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -48,10 +48,6 @@ Global
 		{8C2ABDFE-9D60-4F0D-A66E-5D8B07B45450}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8C2ABDFE-9D60-4F0D-A66E-5D8B07B45450}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8C2ABDFE-9D60-4F0D-A66E-5D8B07B45450}.Release|Any CPU.Build.0 = Release|Any CPU
-		{0C503543-BB4F-471A-95EE-BA28652AE407}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{0C503543-BB4F-471A-95EE-BA28652AE407}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{0C503543-BB4F-471A-95EE-BA28652AE407}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{0C503543-BB4F-471A-95EE-BA28652AE407}.Release|Any CPU.Build.0 = Release|Any CPU
 		{5BB450D5-7919-46AA-8D34-1CBBA7492655}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{5BB450D5-7919-46AA-8D34-1CBBA7492655}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5BB450D5-7919-46AA-8D34-1CBBA7492655}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -68,6 +64,10 @@ Global
 		{DD4EA0B6-5178-4324-A293-1038FE8485C3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DD4EA0B6-5178-4324-A293-1038FE8485C3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DD4EA0B6-5178-4324-A293-1038FE8485C3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AB3112AF-087E-499C-AD78-863A83D24BE6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AB3112AF-087E-499C-AD78-863A83D24BE6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AB3112AF-087E-499C-AD78-863A83D24BE6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AB3112AF-087E-499C-AD78-863A83D24BE6}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

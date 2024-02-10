@@ -16,6 +16,11 @@
 # Mono auto generated files
 mono_crash.*
 
+AS2_Grading_Tests.*
+AS2_Grading_Tests
+AS2_Dependency_Graph_Grading_tests.cs
+AS2_Dependency_Graph_Grading_tests
+AS2_Grading_Tests.csproj
 PS1GradingTests.*
 PS1GradingTests.csproj
 UnitTest1.cs
