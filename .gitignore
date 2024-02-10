@@ -16,6 +16,10 @@
 # Mono auto generated files
 mono_crash.*
 
+PS1GradingTests
+PS1GradingTests.csproj
+UnitTest1.cs
+
 # Build results
 [Dd]ebug/
 [Dd]ebugPublic/
