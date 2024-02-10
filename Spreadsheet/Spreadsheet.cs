@@ -94,31 +94,11 @@ namespace SS
             if(!formula.Equals(null)) 
             { throw new ArgumentNullException(); }
 
-            if (cells.ContainsKey(name))
-            {
-                cells[name].Contents = name;
-                cells[name].Value = formula.Evaluate(variable =>
-                {
-                    if (double.TryParse(variable, out double variableValue))
-                    {return variableValue;}
-                    return 1;
-                });
-            }
-            // If the cell doesn't exist, create a new cell.
-            else
-            {
-                cells[name] = new Cell { Contents = name, Value = formula.Evaluate(Lookup(variable_name)) };
-            }
-
-            HashSet<string> cellAndDependents = new HashSet<string>(GetCellsToRecalculate(name));
-            return cellAndDependents;
         }
 
         protected override IEnumerable<string> GetDirectDependents(string name)
         {
-            // Implement the method to get direct dependents of a cell
-            // Return an enumeration of cell names
-            throw new NotImplementedException();
+           return dependencyGraph.GetDependents(name);
         }
 
         private bool IsValidCellName(string name)
