@@ -367,3 +367,4 @@ MigrationBackup/
 FodyWeavers.xsd
 PS1GradingTests
 UnitTest1.cs
+PS1GradingTests.csproj
