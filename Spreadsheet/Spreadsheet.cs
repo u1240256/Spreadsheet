@@ -10,10 +10,12 @@ namespace SS
     {
         private Dictionary<string, Cell> cells;
         private DependencyGraph dependencyGraph;
+        private Formula formula;
         public Spreadsheet()
         {
             cells = new Dictionary<string, Cell>();
             dependencyGraph = new DependencyGraph();
+            formula = new Formula("");
         }
 
         public override IEnumerable<string> GetNamesOfAllNonemptyCells()
@@ -77,13 +79,39 @@ namespace SS
             HashSet<string> cellAndDependents = new HashSet<string>(GetCellsToRecalculate(name));
             return cellAndDependents;
         }
-
+        // case one no vars
+        // case two vars
+        //  formula with var check dependencies return the name of the var and whatever cell it depends on?
+        // cell dependency large case
+        // new cells should never have anything dependent on it.
+        // check dependents and dependees
         public override ISet<string> SetCellContents(string name, Formula formula)
         {
-            // Implement the method to set cell contents for a formula
-            // Update cell or create a new cell if it doesn't exist
-            // Return the set of affected cells
-            throw new NotImplementedException();
+            // Checks if name is null or empty.
+            if (!IsValidCellName(name))
+            { throw new InvalidNameException(); }
+            //Checks formula is not null.
+            if(!formula.Equals(null)) 
+            { throw new ArgumentNullException(); }
+
+            if (cells.ContainsKey(name))
+            {
+                cells[name].Contents = name;
+                cells[name].Value = formula.Evaluate(variable =>
+                {
+                    if (double.TryParse(variable, out double variableValue))
+                    {return variableValue;}
+                    return 1;
+                });
+            }
+            // If the cell doesn't exist, create a new cell.
+            else
+            {
+                cells[name] = new Cell { Contents = name, Value = formula.Evaluate(Lookup(variable_name)) };
+            }
+
+            HashSet<string> cellAndDependents = new HashSet<string>(GetCellsToRecalculate(name));
+            return cellAndDependents;
         }
 
         protected override IEnumerable<string> GetDirectDependents(string name)
@@ -93,26 +121,10 @@ namespace SS
             throw new NotImplementedException();
         }
 
-        private void Visit(string start, string name, ISet<string> visited, LinkedList<string> changed)
-        {
-            visited.Add(name);
-            foreach (var n in GetDirectDependents(name))
-            {
-                if (n.Equals(start))
-                {
-                    throw new CircularException();
-                }
-                else if (!visited.Contains(n))
-                {
-                    Visit(start, n, visited, changed);
-                }
-            }
-            changed.AddFirst(name);
-        }
         private bool IsValidCellName(string name)
         {
             // The cell's name has to have at least one character.
-            if (string.IsNullOrEmpty(name))
+            if (name == null)
             {
                 return false;
             }

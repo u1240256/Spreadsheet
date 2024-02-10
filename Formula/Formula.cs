@@ -127,7 +127,7 @@ namespace SpreadsheetUtilities
         ///
         /// This method should never throw an exception.
         /// </summary>
-        public object Evaluate(Func<string, double> lookup)
+        public object Evaluate(Func<string, double> lookup )
         {
 
             Stack<string> operators = new Stack<string>();
