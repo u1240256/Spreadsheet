@@ -16,11 +16,13 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DependencyGraph", "Dependen
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DependencyGraphTests", "DependencyGraphTests\DependencyGraphTests.csproj", "{8C2ABDFE-9D60-4F0D-A66E-5D8B07B45450}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PS1GradingTests", "PS1GradingTests\PS1GradingTests.csproj", "{0C503543-BB4F-471A-95EE-BA28652AE407}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PS1GradingTests", "PS1GradingTests\PS1GradingTests.csproj", "{0C503543-BB4F-471A-95EE-BA28652AE407}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Formula", "Formula\Formula.csproj", "{5BB450D5-7919-46AA-8D34-1CBBA7492655}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Formula", "Formula\Formula.csproj", "{5BB450D5-7919-46AA-8D34-1CBBA7492655}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FormulaTests", "FormulaTests\FormulaTests.csproj", "{53A50546-99D9-4BE5-BF00-FB41F5886C5B}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FormulaTests", "FormulaTests\FormulaTests.csproj", "{53A50546-99D9-4BE5-BF00-FB41F5886C5B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spreadsheet", "Spreadsheet\Spreadsheet.csproj", "{FB9B96E8-D1D3-4230-8BE6-57CEA741637A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -56,9 +58,16 @@ Global
 		{53A50546-99D9-4BE5-BF00-FB41F5886C5B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{53A50546-99D9-4BE5-BF00-FB41F5886C5B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{53A50546-99D9-4BE5-BF00-FB41F5886C5B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FB9B96E8-D1D3-4230-8BE6-57CEA741637A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FB9B96E8-D1D3-4230-8BE6-57CEA741637A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FB9B96E8-D1D3-4230-8BE6-57CEA741637A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FB9B96E8-D1D3-4230-8BE6-57CEA741637A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{FB9B96E8-D1D3-4230-8BE6-57CEA741637A} = {65C49D4C-6B20-47DC-B9ED-18121A4C3F54}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {8805EAA6-611D-4B97-A428-14021C9FE8B4}
