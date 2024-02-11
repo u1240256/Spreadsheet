@@ -227,14 +227,18 @@ namespace SpreadsheetUtilities
         ///  <param name="newDependents"> An IEnumerable of type string holding the new values for the key s. </param>
         public void ReplaceDependents(string s, IEnumerable<string> newDependents)
         {
-            if (dependents.ContainsKey(s))
+            if (HasDependents(s))
             {
-                dependents[s] = new HashSet<string>();
+                HashSet<string> oldDependents = dependents[s];
+                foreach(string t in  oldDependents)
+                {
+                    RemoveDependency(s, t);
+                }
+            }
                 foreach (string t in newDependents)
                 {
                     AddDependency(s, t);
                 }
-            }
         }
 
         /// <summary>
@@ -247,14 +251,18 @@ namespace SpreadsheetUtilities
         /// <param name="newDependees"> An IEnumerable of type string holding the new values for the key s. </param>
         public void ReplaceDependees(string s, IEnumerable<string> newDependees)
         {
-            if (dependees.ContainsKey(s))
+            if (HasDependees(s))
             {
-                dependees[s] = new HashSet<string>();
+                HashSet<string> oldDependees = dependees[s];
+                foreach (string t in oldDependees)
+                {
+                    RemoveDependency(t, s);
+                }
+            }
                 foreach (string t in newDependees)
                 {
                     AddDependency(t, s);
                 }
-            }
         }
     }
 }

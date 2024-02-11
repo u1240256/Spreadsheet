@@ -93,7 +93,7 @@ namespace SS
             //Checks formula is not null.
             if(!formula.Equals(null)) 
             { throw new ArgumentNullException(); }
-
+            return new HashSet<string>();
         }
 
         protected override IEnumerable<string> GetDirectDependents(string name)
