@@ -24,8 +24,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Spreadsheet", "Spreadsheet\
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SpreadsheetTests", "SpreadsheetTests\SpreadsheetTests.csproj", "{DD4EA0B6-5178-4324-A293-1038FE8485C3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AS2_Grading_Tests", "AS2_Grading_Tests\AS2_Grading_Tests.csproj", "{AB3112AF-087E-499C-AD78-863A83D24BE6}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -64,10 +62,6 @@ Global
 		{DD4EA0B6-5178-4324-A293-1038FE8485C3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DD4EA0B6-5178-4324-A293-1038FE8485C3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DD4EA0B6-5178-4324-A293-1038FE8485C3}.Release|Any CPU.Build.0 = Release|Any CPU
-		{AB3112AF-087E-499C-AD78-863A83D24BE6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{AB3112AF-087E-499C-AD78-863A83D24BE6}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{AB3112AF-087E-499C-AD78-863A83D24BE6}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{AB3112AF-087E-499C-AD78-863A83D24BE6}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

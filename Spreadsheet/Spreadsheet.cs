@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using SpreadsheetUtilities;
+using static System.Net.Mime.MediaTypeNames;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace SS
@@ -10,12 +12,10 @@ namespace SS
     {
         private Dictionary<string, Cell> cells;
         private DependencyGraph dependencyGraph;
-        private Formula formula;
         public Spreadsheet()
         {
             cells = new Dictionary<string, Cell>();
             dependencyGraph = new DependencyGraph();
-            formula = new Formula("");
         }
 
         public override IEnumerable<string> GetNamesOfAllNonemptyCells()
@@ -93,7 +93,27 @@ namespace SS
             //Checks formula is not null.
             if(!formula.Equals(null)) 
             { throw new ArgumentNullException(); }
-            return new HashSet<string>();
+            IEnumerable<string> cellsToRecalculate = GetCellsToRecalculate(new HashSet<string> { name });
+            foreach (string cell in cellsToRecalculate)
+            {
+                if (cell.Equals(name))
+                {throw new CircularException();}
+            }
+
+            IEnumerable<string> variables = formula.GetVariables();
+            dependencyGraph.ReplaceDependents(name, variables);
+
+            if (cells.ContainsKey(name))
+            { 
+                cells[name].Contents = formula;
+                cells[name].Value = dependencyGraph.GetDependents(name);
+            }
+            else
+            {
+                cells[name] = new Cell { Contents = formula, Value = dependencyGraph.GetDependents(name) };
+            }
+            HashSet<string> cellAndDependents = new HashSet<string>(GetCellsToRecalculate(name));
+            return cellAndDependents;
         }
 
         protected override IEnumerable<string> GetDirectDependents(string name)
@@ -110,8 +130,7 @@ namespace SS
             }
 
             // The name is only valid if its first character is an underscore or a letter.
-            char firstChararcter = name[0];
-            if (!char.IsLetter(firstChararcter) && firstChararcter != '_')
+            if (!Regex.IsMatch(name[0].ToString(), @"^[a-zA-Z_]$"))
             {
                 return false;
             }
@@ -120,12 +139,11 @@ namespace SS
             for (int i = 1; i < name.Length; i++)
             {
                 char currentChararcter = name[i];
-                if (!char.IsLetterOrDigit(currentChararcter) && currentChararcter != '_')
+                if (!Regex.IsMatch(currentChararcter.ToString(), @"^[a-zA-Z0-9_]*$"))
                 {
                     return false;
                 }
             }
-
             return true;
         }
     }
