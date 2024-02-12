@@ -207,7 +207,7 @@ namespace SpreadsheetTests
             spreadsheet.SetCellContents("A3", new Formula("A2 + B + x + 2 * 3"));
             ISet<string> result = spreadsheet.SetCellContents("A4", new Formula("A3"));
             Assert.AreEqual(new Formula("A3"), spreadsheet.GetCellContents("A4"));
-            Assert.IsTrue(result.SetEquals(new HashSet<string> { "A4","A2", "B", "x"}));
+            Assert.IsTrue(result.SetEquals(new HashSet<string> { "A4","A3", "A2","B", "x"}));
         }
     }
 }
