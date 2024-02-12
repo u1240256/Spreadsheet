@@ -90,15 +90,6 @@ namespace SS
             // Checks if name is null or empty.
             if (!IsValidCellName(name))
             { throw new InvalidNameException(); }
-            //Checks formula is not null.
-            if(!formula.Equals(null)) 
-            { throw new ArgumentNullException(); }
-            IEnumerable<string> cellsToRecalculate = GetCellsToRecalculate(new HashSet<string> { name });
-            foreach (string cell in cellsToRecalculate)
-            {
-                if (cell.Equals(name))
-                {throw new CircularException();}
-            }
 
             IEnumerable<string> variables = formula.GetVariables();
             dependencyGraph.ReplaceDependents(name, variables);
