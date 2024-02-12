@@ -1,4 +1,20 @@
-﻿using System;
+﻿/// <summary>
+/// Author:    Ethan D Nguyen
+/// Partner:   None
+/// Date:      02/11/2024
+/// Course:    CS 3500, University of Utah, School of Computing
+/// Copyright: CS 3500 and Ethan Nguyen - This work may not 
+///            be copied for use in Academic Coursework.
+///
+/// I, Ethan Nguyen, certify that I wrote this code from some basic starter code given and
+/// did not copy it in part or whole from another source.  All 
+/// references used in the completion of the assignments are cited 
+/// in my README file.
+///
+/// File Contents
+/// Contains code for Spreadsheet class.  
+/// </summary>
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -8,16 +24,20 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace SS
 {
+    /// <inheritdoc />
     public class Spreadsheet : AbstractSpreadsheet
     {
         private Dictionary<string, Cell> cells;
         private DependencyGraph dependencyGraph;
+        /// <summary>
+        /// This is the constructor for the SpreadSheet class and passes values for the variables cell and dependency graph.
+        /// </summary>
         public Spreadsheet()
         {
             cells = new Dictionary<string, Cell>();
             dependencyGraph = new DependencyGraph();
         }
-
+        /// <inheritdoc />
         public override IEnumerable<string> GetNamesOfAllNonemptyCells()
         {
             List<string> nonEmptyCellNames = new List<string>();
@@ -30,22 +50,26 @@ namespace SS
             return nonEmptyCellNames;
 
         }
+        /// <inheritdoc />
         public override object GetCellContents(string name)
         {
+            // Checks if name is valid syntax.
+            if (!IsValidCellName(name))
+            { throw new InvalidNameException(); }
+
             if (cells.ContainsKey(name))
             { return cells[name].Contents;}
             return "";
         }
 
-
+        /// <inheritdoc />
+        /// Using non-nullable so only have to check if the name is invalid. 
         public override ISet<string> SetCellContents(string name, double number)
         {
-            // Checks if name is null or empty.
+            // Checks if name is valid syntax.
             if (!IsValidCellName(name))
                 { throw new InvalidNameException();}
-            // note for later name cant be null because of private helper method and number can be null
-            // but will be caught if it is assigned to content/value as these are non-nullable.
-            // still need to check for valid name somehow
+
             if (cells.ContainsKey(name))
             {
                 cells[name].Contents = number;
@@ -53,16 +77,16 @@ namespace SS
             }
             // If the cell doesn't exist, create a new cell.
             else
-            {
-                cells[name] = new Cell { Contents = number, Value = number };
-            }
+            {cells[name] = new Cell { Contents = number, Value = number };}
             HashSet<string> cellAndDependents = new HashSet<string>(GetCellsToRecalculate(name));
             return cellAndDependents;
         }
 
+        /// <inheritdoc />
+        /// Using non-nullable so only have to check if the name is invalid. 
         public override ISet<string> SetCellContents(string name, string text)
         {
-            // Checks if name is null or empty.
+            // Checks if name is valid syntax.
             if (!IsValidCellName(name))
             { throw new InvalidNameException(); }
 
@@ -73,24 +97,19 @@ namespace SS
             }
             // If the cell doesn't exist, create a new cell
             else
-            {
-                cells[name] = new Cell { Contents = text, Value = text };
-            }
+            {cells[name] = new Cell { Contents = text, Value = text };}
             HashSet<string> cellAndDependents = new HashSet<string>(GetCellsToRecalculate(name));
             return cellAndDependents;
         }
-        // case one no vars
-        // case two vars
-        //  formula with var check dependencies return the name of the var and whatever cell it depends on?
-        // cell dependency large case
-        // new cells should never have anything dependent on it.
-        // check dependents and dependees
+        /// <inheritdoc />
+        /// Using non-nullable so only have to check if the name is invalid. 
         public override ISet<string> SetCellContents(string name, Formula formula)
         {
-            // Checks if name is null or empty.
+            // Checks if name is valid syntax.
             if (!IsValidCellName(name))
             { throw new InvalidNameException(); }
 
+            // Assigns cell dependency to variables it needs to retrieve, if any.
             IEnumerable<string> variables = formula.GetVariables();
             dependencyGraph.ReplaceDependents(name, variables);
 
@@ -99,50 +118,53 @@ namespace SS
                 cells[name].Contents = formula;
                 cells[name].Value = dependencyGraph.GetDependents(name);
             }
+            // If the cell doesn't exist, create a new cell
             else
-            {
-                cells[name] = new Cell { Contents = formula, Value = dependencyGraph.GetDependents(name) };
-            }
+            {cells[name] = new Cell { Contents = formula, Value = dependencyGraph.GetDependents(name) };}
             HashSet<string> cellAndDependents = new HashSet<string>(GetCellsToRecalculate(name));
             return cellAndDependents;
         }
-
+        /// <inheritdoc />
         protected override IEnumerable<string> GetDirectDependents(string name)
-        {
-           return dependencyGraph.GetDependents(name);
-        }
-
+        {return dependencyGraph.GetDependents(name);}
+        /// <summary>
+        /// This private method checks the syntax of strings passed through methods in spreadsheet. Valid syntax is if the first character is a variable/underscore.
+        /// While any additional characters (if any) are underscores, letters, or digits. No values can be null as they are non-nullable and a string can be empty 
+        /// but will return false. If the syntax rules are obeyed true is returned; false otherwise.
+        /// </summary>
+        /// <param name="name"> The string to check against syntax rules. </param>
+        /// <returns> true if no rules are violated; false otherwise </returns>
         private bool IsValidCellName(string name)
         {
-            // The cell's name has to have at least one character.
-            if (name == null)
-            {
-                return false;
-            }
-
+            if (name == "")
+            {return false;}
             // The name is only valid if its first character is an underscore or a letter.
             if (!Regex.IsMatch(name[0].ToString(), @"^[a-zA-Z_]$"))
-            {
-                return false;
-            }
+            {return false;}
 
             // Check the remaining characters if they are underscores and/or letters and/or digits. 
             for (int i = 1; i < name.Length; i++)
             {
                 char currentChararcter = name[i];
                 if (!Regex.IsMatch(currentChararcter.ToString(), @"^[a-zA-Z0-9_]*$"))
-                {
-                    return false;
-                }
+                {return false;}
             }
             return true;
         }
     }
+    /// <summary>
+    /// A class to represent a cell with a value(s) and a content.
+    /// </summary>
     public class Cell
         {
+        /// <summary>
+        /// The contents of a cell can be a string, double or formula. This method sets or gets the cell's content.
+        /// </summary>
             public object Contents { get; set; }
+        /// <summary>
+        /// The values of a cell a string, double, or formula error. This method gets or sets the cell's value.
+        /// </summary>
             public object Value { get; set; }
-            // You may need additional properties or methods here based on your requirements
         }
 
 }
