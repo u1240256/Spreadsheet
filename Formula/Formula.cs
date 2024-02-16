@@ -460,7 +460,7 @@ namespace SpreadsheetUtilities
                     {
                         tokens[i] = normalize(currentToken);
                         //Checks if token is valid 
-                        if (!isValid(tokens[i]))
+                        if (Regex.IsMatch(currentToken, @"[a-zA-Z_](?: [a-zA-Z_]|\d)*") && !isValid(currentToken))
                         { throw new FormulaFormatException(currentToken + " is not a valid token defined by the IsValid delegate."); }
                     }
                     // Illegal token case
