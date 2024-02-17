@@ -183,7 +183,7 @@ namespace SpreadsheetTests
             Spreadsheet spreadsheet = new Spreadsheet();
             ISet<string> result = spreadsheet.SetCellContents("A2", new Formula("B + 2 + x"));
             Assert.AreEqual(new Formula("B+2+x"), spreadsheet.GetCellContents("A2"));
-            Assert.IsTrue(result.SetEquals(new HashSet<string> { "A2", "x", "B" }));
+            Assert.IsTrue(result.SetEquals(new HashSet<string> { "A2" }));
         }
         /// <summary>
         /// Title
@@ -195,7 +195,7 @@ namespace SpreadsheetTests
             spreadsheet.SetCellContents("A2", new Formula("B + x"));
             ISet<string> result = spreadsheet.SetCellContents("A2", new Formula("B + 2 + x"));
             Assert.AreEqual(new Formula("B+2+x"), spreadsheet.GetCellContents("A2"));
-            Assert.IsTrue(result.SetEquals(new HashSet<string> { "A2", "x", "B" }));
+            Assert.IsTrue(result.SetEquals(new HashSet<string> { "A2" }));
         }
         [TestMethod]
         public void TestSetCellContentsFormulaComplex()

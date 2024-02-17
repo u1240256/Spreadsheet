@@ -158,7 +158,7 @@ namespace SpreadsheetUtilities
         ///  <returns> An IEnumerable holding the dependent(s) at that key or an empty list of strings. </returns>
         public IEnumerable<string> GetDependees(string s)
         {
-            if (dependees.ContainsKey(s) && dependents.Count > 0)
+            if (dependees.ContainsKey(s) && dependees.Count > 0)
             {
                 return dependees[s];
             }
