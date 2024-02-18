@@ -31,6 +31,9 @@ namespace SS
     {
         private Dictionary<string, Cell> cells;
         private DependencyGraph dependencyGraph;
+
+        public override bool Changed { get => throw new NotImplementedException(); protected set => throw new NotImplementedException(); }
+
         /// <summary>
         /// This is the constructor for the SpreadSheet class and passes values for the variables cell and dependency graph.
         /// </summary>
@@ -208,6 +211,31 @@ namespace SS
                 { return false; }
             }
             return true;
+        }
+
+        public override IList<string> SetContentsOfCell(string name, string content)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override string GetSavedVersion(string filename)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override void Save(string filename)
+        {
+            throw new NotImplementedException();
+        }
+
+        public override string GetXML()
+        {
+            throw new NotImplementedException();
+        }
+
+        public override object GetCellValue(string name)
+        {
+            throw new NotImplementedException();
         }
     }
     /// <summary>
