@@ -32,7 +32,7 @@ namespace SS
         private Dictionary<string, Cell> cells;
         private DependencyGraph dependencyGraph;
 
-        public override bool Changed { get => throw new NotImplementedException(); protected set => throw new NotImplementedException(); }
+        public override bool Changed { get; protected set; }
 
         /// <summary>
         /// This is the constructor for the SpreadSheet class and passes values for the variables cell and dependency graph.
@@ -41,6 +41,8 @@ namespace SS
         {
             cells = new Dictionary<string, Cell>();
             dependencyGraph = new DependencyGraph();
+            Version = "default";
+            Normalize = s => s;
         }
         /// <inheritdoc />
         public override IEnumerable<string> GetNamesOfAllNonemptyCells()
@@ -69,14 +71,19 @@ namespace SS
 
         /// <inheritdoc />
         /// Using non-nullable so only have to check if the name is invalid. 
-        public override ISet<string> SetCellContents(string name, double number)
+        protected override IList<string> SetCellContents(string name, double number)
         {
             // Checks if name is valid syntax.
             if (!IsValidCellName(name))
             { throw new InvalidNameException(); }
 
-            HashSet<string> cellAndDependents = new HashSet<string>();
+            // Checks if the name follows IsValid's specifications.
+            if (!IsValid(name))
+            { throw new InvalidNameException(); }
 
+            name = Normalize(name);
+            List<string> cellAndDependents = new List<string>();
+       
             if (cells.ContainsKey(name))
             {
                 dependencyGraph.ReplaceDependents(name, new List<string>());
@@ -87,19 +94,25 @@ namespace SS
             else
             { cells[name] = new Cell { Contents = number, Value = number }; }
 
-            cellAndDependents = new HashSet<string>(GetCellsToRecalculate(name));
+            cellAndDependents = GetCellsToRecalculate(new HashSet<string> { name }).ToList();
             return cellAndDependents;
         }
 
         /// <inheritdoc />
         /// Using non-nullable so only have to check if the name is invalid. 
-        public override ISet<string> SetCellContents(string name, string text)
+        protected override IList<string> SetCellContents(string name, string text)
         {
             // Checks if name is valid syntax.
             if (!IsValidCellName(name))
             { throw new InvalidNameException(); }
 
-            HashSet<string> cellAndDependents = new HashSet<string>();
+            // Checks if the name follows IsValid's specifications.
+            if (!IsValid(name))
+            { throw new InvalidNameException(); }
+
+            name = Normalize(name);
+            List<string> cellAndDependents = new List<string>();
+
             if (cells.ContainsKey(name))
             {
                 dependencyGraph.ReplaceDependents(name, new List<string>());
@@ -110,17 +123,24 @@ namespace SS
             else
             { cells[name] = new Cell { Contents = text, Value = text }; }
 
-            cellAndDependents = new HashSet<string>(GetCellsToRecalculate(name));
+            cellAndDependents = GetCellsToRecalculate(new HashSet<string> { name }).ToList();
             return cellAndDependents;
         }
         /// <inheritdoc />
         /// Using non-nullable so only have to check if the name is invalid. 
-        public override ISet<string> SetCellContents(string name, Formula formula)
+        protected override IList<string> SetCellContents(string name, Formula formula)
         {
             // Checks if name is valid syntax.
             if (!IsValidCellName(name))
             { throw new InvalidNameException(); }
 
+            // Checks if the name follows IsValid's specifications.
+            if (!IsValid(name))
+            { throw new InvalidNameException(); }
+
+            string originalName = name;
+            name = Normalize(name);
+           
             // Assigns cell dependency to variables it needs to retrieve, if any.
             IEnumerable<string> dependees = GetDirectDependents(name);
             List<string> temp = new List<string>(dependencyGraph.GetDependents(name));
@@ -138,20 +158,20 @@ namespace SS
             catch (CircularException)
             {
                 dependencyGraph.ReplaceDependents(name, temp);
+                name = originalName;
                 throw new CircularException();
             }
+
             foreach (string oldDependee in dependees)
-            {
-                dependencyGraph.AddDependency(oldDependee, name);
-            }
+            { dependencyGraph.AddDependency(oldDependee, name); }
+
             if (cells.ContainsKey(name))
             {
                 cells[name].Contents = formula;
-                cells[name].Value = dependencyGraph.GetDependents(name);
             }
             // If the cell doesn't exist, create a new cell
             else
-            { cells[name] = new Cell { Contents = formula, Value = dependencyGraph.GetDependents(name) }; }
+            { cells[name] = new Cell { Contents = formula }; }
             HashSet<string> cellAndDependents = new HashSet<string>();
             cellAndDependents.Add(name);
             Queue<string> dependeesQueue = new Queue<string>(dependees);
@@ -181,9 +201,9 @@ namespace SS
                 foreach (string varDependents in dependencyGraph.GetDependents(var))
                     { cellAndDependents.Add(varDependents); }
                 }
-            
+             List<string> formulaDependencyChain = new List<string>(GetCellsToRecalculate(cellAndDependents));
 
-            return cellAndDependents;
+            return formulaDependencyChain;
         }
         /// <inheritdoc />
         protected override IEnumerable<string> GetDirectDependents(string name)
@@ -199,17 +219,27 @@ namespace SS
         {
             if (name == "")
             { return false; }
-            // The name is only valid if its first character is an underscore or a letter.
-            if (!Regex.IsMatch(name[0].ToString(), @"^[a-zA-Z_]$"))
+            // The name is only valid if its first character is a letter.
+            if (!Regex.IsMatch(name[0].ToString(), @"[a-zA-Z_](?: [a-zA-Z_]|\d)*"))
             { return false; }
 
-            // Check the remaining characters if they are underscores and/or letters and/or digits. 
+            // Check the remaining characters if they are letters or digits. 
             for (int i = 1; i < name.Length; i++)
             {
-                char currentChararcter = name[i];
-                if (!Regex.IsMatch(currentChararcter.ToString(), @"^[a-zA-Z0-9_]*$"))
+                char currentCharacter = name[i];
+                if (!Regex.IsMatch(currentCharacter.ToString(), @"^[a-zA-Z0-9]*$"))
                 { return false; }
+                // If a digit is found and it's not the last character in the string check that the characters after are numbers. 
+                if (!Regex.IsMatch(currentCharacter.ToString(), @"^[0-9]*$") && i!=name.Length-1)
+                {
+                    if (!Regex.IsMatch(name[i+1].ToString(), @"^[0-9]*$"))
+                    { return false; }
+                }
+
             }
+            if (!Regex.IsMatch(name[name.Length-1].ToString(), @"^[0-9]*$"))
+            { return false; }
+
             return true;
         }
 
