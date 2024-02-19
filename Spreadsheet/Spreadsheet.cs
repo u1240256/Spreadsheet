@@ -18,8 +18,11 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Channels;
+using System.Xml;
 using SpreadsheetUtilities;
 using static System.Net.Mime.MediaTypeNames;
 using static System.Runtime.InteropServices.JavaScript.JSType;
@@ -37,13 +40,51 @@ namespace SS
         /// <summary>
         /// This is the constructor for the SpreadSheet class and passes values for the variables cell and dependency graph.
         /// </summary>
-        public Spreadsheet()
+        public Spreadsheet() : this(s => true, s => s, "default")
         {
             cells = new Dictionary<string, Cell>();
             dependencyGraph = new DependencyGraph();
-            Version = "default";
-            Normalize = s => s;
         }
+        public Spreadsheet(Func<string, bool> IsValid, Func<string, string> Normalize, string version) : base(IsValid, Normalize, version)
+        {
+            cells = new Dictionary<string, Cell>();
+            dependencyGraph = new DependencyGraph();
+            this.IsValid = IsValid;
+            this.Normalize = Normalize;
+            this.Version = version;
+        }
+        public Spreadsheet(string filename, Func<string, bool> IsValid, Func<string, string> Normalize, string version) : base(IsValid, Normalize, version)
+        {
+            cells = new Dictionary<string, Cell>();
+            dependencyGraph = new DependencyGraph();
+            this.IsValid = IsValid;
+            this.Normalize = Normalize;
+            this.Version = version;
+
+            string savedVersion = GetSavedVersion(filename);
+            if (Version != savedVersion)
+            { throw new SpreadsheetReadWriteException("Versions do not match."); }
+            try {
+                using (XmlReader reader = XmlReader.Create(filename))
+                {
+                    while (reader.Read())
+                    {
+                        if (reader.IsStartElement())
+                        {
+                            if (reader.Name == "cell")
+                            {
+                                string cellName = reader.ReadElementContentAsString("name", "");
+                                string cellContents = reader.ReadElementContentAsString("contents", "");
+                                SetContentsOfCell(cellName, cellContents);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            { throw new SpreadsheetReadWriteException("Error opening the spreadsheet " + ex + ". The issue is " + ex.Message); }
+        }
+
         /// <inheritdoc />
         public override IEnumerable<string> GetNamesOfAllNonemptyCells()
         {
@@ -64,6 +105,12 @@ namespace SS
             if (!IsValidCellName(name))
             { throw new InvalidNameException(); }
 
+            // Checks if the name follows IsValid's specifications.
+            if (!IsValid(name))
+            { throw new InvalidNameException(); }
+
+            name = Normalize(name);
+
             if (cells.ContainsKey(name))
             { return cells[name].Contents; }
             return "";
@@ -73,17 +120,8 @@ namespace SS
         /// Using non-nullable so only have to check if the name is invalid. 
         protected override IList<string> SetCellContents(string name, double number)
         {
-            // Checks if name is valid syntax.
-            if (!IsValidCellName(name))
-            { throw new InvalidNameException(); }
-
-            // Checks if the name follows IsValid's specifications.
-            if (!IsValid(name))
-            { throw new InvalidNameException(); }
-
-            name = Normalize(name);
             List<string> cellAndDependents = new List<string>();
-       
+
             if (cells.ContainsKey(name))
             {
                 dependencyGraph.ReplaceDependents(name, new List<string>());
@@ -94,6 +132,7 @@ namespace SS
             else
             { cells[name] = new Cell { Contents = number, Value = number }; }
 
+            Changed = true;
             cellAndDependents = GetCellsToRecalculate(new HashSet<string> { name }).ToList();
             return cellAndDependents;
         }
@@ -102,15 +141,6 @@ namespace SS
         /// Using non-nullable so only have to check if the name is invalid. 
         protected override IList<string> SetCellContents(string name, string text)
         {
-            // Checks if name is valid syntax.
-            if (!IsValidCellName(name))
-            { throw new InvalidNameException(); }
-
-            // Checks if the name follows IsValid's specifications.
-            if (!IsValid(name))
-            { throw new InvalidNameException(); }
-
-            name = Normalize(name);
             List<string> cellAndDependents = new List<string>();
 
             if (cells.ContainsKey(name))
@@ -123,6 +153,7 @@ namespace SS
             else
             { cells[name] = new Cell { Contents = text, Value = text }; }
 
+            Changed = true;
             cellAndDependents = GetCellsToRecalculate(new HashSet<string> { name }).ToList();
             return cellAndDependents;
         }
@@ -130,17 +161,6 @@ namespace SS
         /// Using non-nullable so only have to check if the name is invalid. 
         protected override IList<string> SetCellContents(string name, Formula formula)
         {
-            // Checks if name is valid syntax.
-            if (!IsValidCellName(name))
-            { throw new InvalidNameException(); }
-
-            // Checks if the name follows IsValid's specifications.
-            if (!IsValid(name))
-            { throw new InvalidNameException(); }
-
-            string originalName = name;
-            name = Normalize(name);
-           
             // Assigns cell dependency to variables it needs to retrieve, if any.
             IEnumerable<string> dependees = GetDirectDependents(name);
             List<string> temp = new List<string>(dependencyGraph.GetDependents(name));
@@ -158,7 +178,6 @@ namespace SS
             catch (CircularException)
             {
                 dependencyGraph.ReplaceDependents(name, temp);
-                name = originalName;
                 throw new CircularException();
             }
 
@@ -168,10 +187,11 @@ namespace SS
             if (cells.ContainsKey(name))
             {
                 cells[name].Contents = formula;
+                cells[name].Value = formula.Evaluate(s => (double)GetCellValue(s));
             }
             // If the cell doesn't exist, create a new cell
             else
-            { cells[name] = new Cell { Contents = formula }; }
+            { cells[name] = new Cell { Contents = formula, Value = formula.Evaluate(s => (double)GetCellValue(s)) }; }
             HashSet<string> cellAndDependents = new HashSet<string>();
             cellAndDependents.Add(name);
             Queue<string> dependeesQueue = new Queue<string>(dependees);
@@ -196,12 +216,13 @@ namespace SS
             {
                 // Don't add a variable to the set if it hasn't been defined in the spreadsheet yet. 
                 if (cells.ContainsKey(var))
-                {cellAndDependents.Add(var);}
+                { cellAndDependents.Add(var); }
 
                 foreach (string varDependents in dependencyGraph.GetDependents(var))
-                    { cellAndDependents.Add(varDependents); }
-                }
-             List<string> formulaDependencyChain = new List<string>(GetCellsToRecalculate(cellAndDependents));
+                { cellAndDependents.Add(varDependents); }
+            }
+            Changed = true;
+            List<string> formulaDependencyChain = new List<string>(GetCellsToRecalculate(cellAndDependents));
 
             return formulaDependencyChain;
         }
@@ -230,14 +251,14 @@ namespace SS
                 if (!Regex.IsMatch(currentCharacter.ToString(), @"^[a-zA-Z0-9]*$"))
                 { return false; }
                 // If a digit is found and it's not the last character in the string check that the characters after are numbers. 
-                if (!Regex.IsMatch(currentCharacter.ToString(), @"^[0-9]*$") && i!=name.Length-1)
+                if (!Regex.IsMatch(currentCharacter.ToString(), @"^[0-9]*$") && i != name.Length - 1)
                 {
-                    if (!Regex.IsMatch(name[i+1].ToString(), @"^[0-9]*$"))
+                    if (!Regex.IsMatch(name[i + 1].ToString(), @"^[0-9]*$"))
                     { return false; }
                 }
 
             }
-            if (!Regex.IsMatch(name[name.Length-1].ToString(), @"^[0-9]*$"))
+            if (!Regex.IsMatch(name[name.Length - 1].ToString(), @"^[0-9]*$"))
             { return false; }
 
             return true;
@@ -245,27 +266,144 @@ namespace SS
 
         public override IList<string> SetContentsOfCell(string name, string content)
         {
-            throw new NotImplementedException();
+            // Checks if name is valid syntax.
+            if (!IsValidCellName(name))
+            { throw new InvalidNameException(); }
+
+            // Checks if the name follows IsValid's specifications.
+            if (!IsValid(name))
+            { throw new InvalidNameException(); }
+
+            string originalName = name;
+            name = Normalize(name);
+            List<string> cellAndDependents = new List<string>();
+
+            // Checks to see if we should call SetCellContents double version. 
+            if (double.TryParse(content, out double numberContent))
+            {
+                cellAndDependents = SetCellContents(name, numberContent).ToList();
+            }
+            // Checks to see if we should call SetCellContents formula version. 
+            else if (content.StartsWith("="))
+            {
+                try
+                {
+                    Formula formula = new Formula(content.Substring(1), Normalize, IsValid);
+                    cellAndDependents = SetCellContents(name, formula).ToList();
+                }
+                catch (FormulaFormatException)
+                {
+                    name = originalName;
+                    throw new FormulaFormatException("Invalid formula syntax.");
+                }
+                catch (CircularException)
+                {
+                    name = originalName;
+                    throw new CircularException();
+                }
+            }
+            // Checks to see if we should call SetCellContents string version. 
+            else
+            {
+                cellAndDependents = SetCellContents(name, content).ToList();
+            }
+
+            return cellAndDependents;
         }
 
         public override string GetSavedVersion(string filename)
         {
-            throw new NotImplementedException();
+            try
+            {
+                using (XmlReader reader = XmlReader.Create(filename))
+                {
+                    while (reader.Read())
+                    {
+                        if (reader.IsStartElement())
+                        {
+                            string version = reader.GetAttribute("version");
+                            return version;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            { throw new SpreadsheetReadWriteException("Error opening the spreadsheet " + ex + ". The issue is " + ex.Message); }
+            return "";
         }
 
         public override void Save(string filename)
         {
-            throw new NotImplementedException();
+            if (!Changed) { return; };
+            try
+            {
+                File.WriteAllText(filename, GetXML());
+                Changed = false;
+            }
+            catch (Exception ex)
+            { throw new SpreadsheetReadWriteException("Error saving the spreadsheet " + ex + ". The issue is " + ex.Message); }
         }
 
         public override string GetXML()
         {
-            throw new NotImplementedException();
+            XmlWriterSettings settings = new XmlWriterSettings();
+            settings.Indent = true;
+            settings.IndentChars = "  ";
+
+            StringBuilder sb = new StringBuilder();
+            using (XmlWriter writer = XmlWriter.Create(sb, settings))
+            {
+                writer.WriteStartDocument();
+                writer.WriteStartElement("Spreadsheet");
+                writer.WriteAttributeString("version", Version);
+                writer.WriteStartElement("Cells");
+
+                foreach (var cell in cells)
+                {
+                    writer.WriteStartElement("cell");
+                    writer.WriteElementString("name", cell.Key);
+
+                    if (cell.Value.Contents is double)
+                    {
+                        writer.WriteElementString("contents", cell.Value.Contents.ToString());
+                    }
+
+                    else if (cell.Value.Contents is string)
+                    {
+                        writer.WriteElementString("contents", (string)cell.Value.Contents);
+                    }
+
+                    else if (cell.Value.Contents is Formula)
+                    {
+                        Formula formula = (Formula)cell.Value.Contents;
+                        writer.WriteElementString("contents", "=" + formula.ToString());
+                    }
+                    writer.WriteEndElement();
+                }
+
+                writer.WriteEndElement();
+                writer.WriteEndElement();
+                writer.WriteEndDocument();
+                return sb.ToString();
+            }
         }
 
         public override object GetCellValue(string name)
         {
-            throw new NotImplementedException();
+            // Checks if name is valid syntax.
+            if (!IsValidCellName(name))
+            { throw new InvalidNameException(); }
+
+            // Checks if the name follows IsValid's specifications.
+            if (!IsValid(name))
+            { throw new InvalidNameException(); }
+
+            name = Normalize(name);
+            if (cells.ContainsKey(name))
+            {
+                return cells[name].Value;
+            }
+            return "";
         }
     }
     /// <summary>
