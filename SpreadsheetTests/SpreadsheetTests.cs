@@ -192,6 +192,9 @@ namespace SpreadsheetTests
             Assert.AreEqual(new Formula("B1+2+x1"), spreadsheet.GetCellContents("A2"));
             CollectionAssert.AreEqual(new List<string> { "A2" }, (System.Collections.ICollection?)result);
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         public void TestSetCellContentsFormulaComplex()
         {
@@ -204,6 +207,9 @@ namespace SpreadsheetTests
             Assert.AreEqual(new Formula("A3"), spreadsheet.GetCellContents("A4"));
             CollectionAssert.AreEqual((System.Collections.ICollection?)result,(new List<string> { "A4","A3", "A2","B1", "x1"}));
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         [ExpectedException(typeof(InvalidNameException))]
         public void TestGetCellContentsIsValidFails()
@@ -211,6 +217,9 @@ namespace SpreadsheetTests
             Spreadsheet spreadsheet = new Spreadsheet(s => false, s=> s, "1");
             spreadsheet.GetCellContents("A3");
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         public void TestGetCellContentsNormalCase()
         {
@@ -221,6 +230,9 @@ namespace SpreadsheetTests
             Assert.AreEqual(2.0, spreadsheet.GetCellContents("A3"));
             Assert.AreEqual("", spreadsheet.GetCellContents("A4"));
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         public void TestSetCellContentsFormulaComplexV2()
         {
@@ -234,6 +246,9 @@ namespace SpreadsheetTests
             Assert.AreEqual(10.0, spreadsheet.GetCellValue("A2"));
             CollectionAssert.AreEqual((System.Collections.ICollection?)result, (new List<string> { "A2", "A3", "A4", "B1", "x1" }));
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         [ExpectedException(typeof(InvalidNameException))]
         public void TestInvalidCellNameNextTokenInvalid()
@@ -241,6 +256,9 @@ namespace SpreadsheetTests
             Spreadsheet spreadsheet = new Spreadsheet(s => true, s => s, "1");
             spreadsheet.SetContentsOfCell("A@1", "2");
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         [ExpectedException(typeof(InvalidNameException))]
         public void TestInvalidCellNameNumberBetweenLetters()
@@ -248,6 +266,9 @@ namespace SpreadsheetTests
             Spreadsheet spreadsheet = new Spreadsheet(s => true, s => s, "1");
             spreadsheet.SetContentsOfCell("A1A1", "2");
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         [ExpectedException(typeof(InvalidNameException))]
         public void TestInvalidCellNameEndsWithLetter()
@@ -255,12 +276,18 @@ namespace SpreadsheetTests
             Spreadsheet spreadsheet = new Spreadsheet(s => true, s => s, "1");
             spreadsheet.SetContentsOfCell("A1A", "2");
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         public void TestValidCellNameNormalCase()
         {
             Spreadsheet spreadsheet = new Spreadsheet(s => true, s => s, "1");
             spreadsheet.SetContentsOfCell("A1111111", "2");
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         [ExpectedException(typeof(InvalidNameException))]
         public void TestSetContentsOfCellIsValidFalse()
@@ -268,6 +295,9 @@ namespace SpreadsheetTests
             Spreadsheet spreadsheet = new Spreadsheet(s => false, s => s, "1");
             spreadsheet.SetContentsOfCell("A1111111", "2");
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         [ExpectedException(typeof(FormulaFormatException))]
         public void TestFormulaFormatException()
@@ -275,6 +305,9 @@ namespace SpreadsheetTests
             Spreadsheet spreadsheet = new Spreadsheet(s => true, s => s, "1");
             spreadsheet.SetContentsOfCell("A1111111", "=2@");
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         [ExpectedException(typeof(InvalidNameException))]
         public void TestGetCellValueInvalidName()
@@ -282,6 +315,9 @@ namespace SpreadsheetTests
             Spreadsheet spreadsheet = new Spreadsheet(s => true, s => s, "1");
             spreadsheet.GetCellValue("A");
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         [ExpectedException(typeof(InvalidNameException))]
         public void TestGetCellValueIsValidFalse()
@@ -289,6 +325,9 @@ namespace SpreadsheetTests
             Spreadsheet spreadsheet = new Spreadsheet(s => false, s => s, "1");
             spreadsheet.GetCellValue("A1");
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         public void TestSaveCalledOnNoChanges()
         {
@@ -297,6 +336,9 @@ namespace SpreadsheetTests
             ss.Save("save.txt");
             Assert.IsFalse(ss.Changed);
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         [ExpectedException(typeof(SpreadsheetReadWriteException))]
         public void TestSaveThrows()
@@ -305,6 +347,9 @@ namespace SpreadsheetTests
             ss.SetContentsOfCell("A2", "=3+3");
             ss.Save("");
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         public void TestSaveNormalCase()
         {
@@ -316,6 +361,9 @@ namespace SpreadsheetTests
             ss.Save("save.txt");
             Assert.IsFalse(ss.Changed);
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         [ExpectedException(typeof(SpreadsheetReadWriteException))]
         public void TestSaveThrowsEdgeCase()
@@ -324,6 +372,9 @@ namespace SpreadsheetTests
             ss.SetContentsOfCell("A2", "=3+3");
             ss.Save("/some/nonsense/path.xml");
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         public void TestConstructorFourArguments()
         {
@@ -345,6 +396,9 @@ namespace SpreadsheetTests
             Assert.AreEqual("hello", ss.GetCellContents("A1"));
             Assert.AreEqual("hello", ss.GetCellValue("A1"));
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         [ExpectedException(typeof(SpreadsheetReadWriteException))]
         public void TestConstructorFourArgumentsInvalidCellName()
@@ -365,6 +419,9 @@ namespace SpreadsheetTests
             }
             AbstractSpreadsheet ss = new Spreadsheet("save.txt", s => true, s => s, "1");
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         [ExpectedException(typeof(SpreadsheetReadWriteException))]
         public void TestConstructorFourArgumentsInvalidCellContent()
@@ -385,6 +442,9 @@ namespace SpreadsheetTests
             }
             AbstractSpreadsheet ss = new Spreadsheet("save.txt", s => true, s => s, "1");
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         [ExpectedException(typeof(SpreadsheetReadWriteException))]
         public void TestConstructorFourArgumentsInvalidCellContentFormula()
@@ -405,6 +465,9 @@ namespace SpreadsheetTests
             }
             AbstractSpreadsheet ss = new Spreadsheet("save.txt", s => true, s => s, "1");
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         [ExpectedException(typeof(SpreadsheetReadWriteException))]
         public void TestConstructorFourArgumentsVersionMismatch()
@@ -425,6 +488,9 @@ namespace SpreadsheetTests
             }
             AbstractSpreadsheet ss = new Spreadsheet("save.txt", s => true, s => s, "1.");
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         public void TestGetSavedVersionNormalCase()
         {
@@ -447,6 +513,9 @@ namespace SpreadsheetTests
             Assert.AreEqual("hello", ss.GetCellValue("A1"));
             Assert.AreEqual("1", ss.GetSavedVersion("save.txt"));
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         public void TestGetSavedVersionEdgeCase()
         {
@@ -467,6 +536,9 @@ namespace SpreadsheetTests
             AbstractSpreadsheet ss = new Spreadsheet();
             Assert.AreEqual(null, ss.GetSavedVersion("save.txt"));
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         [ExpectedException(typeof(SpreadsheetReadWriteException))]
         public void TestGetSavedVersionThrow()
@@ -488,6 +560,9 @@ namespace SpreadsheetTests
             AbstractSpreadsheet ss = new Spreadsheet();
             ss.GetSavedVersion("save");
         }
+        /// <summary>
+        /// Title
+        /// </summary>
         [TestMethod]
         [ExpectedException(typeof(SpreadsheetReadWriteException))]
         public void TestGetSavedVersionRandomPath()
