@@ -402,24 +402,32 @@ namespace SS
 
 
         /// <summary>
-        /// A helper for the GetCellsToRecalculate method.
-        /// 
-        ///   -- You should fully comment what is going on below using XML tags as appropriate --
+        /// A helper for the GetCellsToRecalculate method. Executes a depth-first exploration of the cell's dependencies, 
+        /// logging both visited cells and the order of their exploration. If a circular dependency is detected a CircularException is thrown.
         /// </summary>
+        /// <param name="start"> The starting cell to traverse the dependency chain. </param>
+        /// <param name="name"> The name of the current cell being visited. </param>
+        /// <param name="visited"> A set to track visited cells.</param>
+        /// <param name="changed"> A linked list to store the order of visited cells.</param>
         private void Visit(String start, String name, ISet<String> visited, LinkedList<String> changed)
         {
+            // Records the current cell as visited. 
             visited.Add(name);
+            // Finds the direct dependents of the current cell. 
             foreach (String n in GetDirectDependents(name))
             {
+                // Check for circular dependency if a cell relies on itself. 
                 if (n.Equals(start))
                 {
                     throw new CircularException();
                 }
+                // Recursively visit the dependent cell as long as it isn't visited. 
                 else if (!visited.Contains(n))
                 {
                     Visit(start, n, visited, changed);
                 }
             }
+            // Adds the current cell to the front of the list to ensure the linked list is topologically sorted. 
             changed.AddFirst(name);
         }
 

@@ -1,7 +1,7 @@
 ﻿/// <summary>
 /// Author:    Ethan D Nguyen
 /// Partner:   None
-/// Date:      02/11/2024
+/// Date:      02/18/2024
 /// Course:    CS 3500, University of Utah, School of Computing
 /// Copyright: CS 3500 and Ethan Nguyen - This work may not 
 ///            be copied for use in Academic Coursework.
@@ -39,13 +39,19 @@ namespace SS
         public override bool Changed { get; protected set; }
 
         /// <summary>
-        /// This is the constructor for the SpreadSheet class and passes values for the variables cell and dependency graph.
+        /// This is the constructor for the SpreadSheet class and initializes cell dictionary and dependency graph.
         /// </summary>
         public Spreadsheet() : this(s => true, s => s, "default")
         {
             cells = new Dictionary<string, Cell>();
             dependencyGraph = new DependencyGraph();
         }
+        /// <summary>
+        /// This is the three argument constructor that allows the user to specify the valid rules, normalize form, and a version. 
+        /// </summary>
+        /// <param name="IsValid"> Additional rules to check variables against. </param> 
+        /// <param name="Normalize"> A delegate to apply to valid cells to get them in standard form. </param>
+        /// <param name="version"> The version of the spreadsheet. </param>
         public Spreadsheet(Func<string, bool> IsValid, Func<string, string> Normalize, string version) : base(IsValid, Normalize, version)
         {
             cells = new Dictionary<string, Cell>();
@@ -54,6 +60,15 @@ namespace SS
             this.Normalize = Normalize;
             this.Version = version;
         }
+        /// <summary>
+        /// This is the four argument constructor that allows the user to pass through a valid filename, IsValid delegate, normalize delegate and the version. These parameters are assigned
+        /// to the matching feature. 
+        /// </summary>
+        /// <param name="filename"> The file to build a new spreadsheet from. </param>
+        /// <param name="IsValid"> A delegate adding more syntax rules to check with valid cell names. </param>
+        /// <param name="Normalize"> A delegate to get the valid cell name in the standard form. </param>
+        /// <param name="version"> The version of the spreadsheet. </param>
+        /// <exception cref="SpreadsheetReadWriteException"></exception>
         public Spreadsheet(string filename, Func<string, bool> IsValid, Func<string, string> Normalize, string version) : base(IsValid, Normalize, version)
         {
             cells = new Dictionary<string, Cell>();
@@ -303,12 +318,13 @@ namespace SS
                 }
 
             }
+            // Check last character is a digit. 
             if (!Regex.IsMatch(name[name.Length - 1].ToString(), @"^[0-9]*$"))
             { return false; }
 
             return true;
         }
-
+        /// <inheritdoc />
         public override IList<string> SetContentsOfCell(string name, string content)
         {
             // Checks if name is valid syntax.
@@ -355,7 +371,7 @@ namespace SS
 
             return cellAndDependents;
         }
-
+        /// <inheritdoc />
         public override string GetSavedVersion(string filename)
         {
             try
@@ -376,7 +392,7 @@ namespace SS
             { throw new SpreadsheetReadWriteException("Error opening the spreadsheet " + ex + ". The issue is " + ex.Message); }
             return "";
         }
-
+        /// <inheritdoc />
         public override void Save(string filename)
         {
             if (!Changed) { return; };
@@ -388,7 +404,7 @@ namespace SS
             catch (Exception ex)
             { throw new SpreadsheetReadWriteException("Error saving the spreadsheet " + ex + ". The issue is " + ex.Message); }
         }
-
+        /// <inheritdoc />
         public override string GetXML()
         {
             XmlWriterSettings settings = new XmlWriterSettings();
@@ -432,7 +448,7 @@ namespace SS
             }
             return sb.ToString();
         }
-
+        /// <inheritdoc />
         public override object GetCellValue(string name)
         {
             // Checks if name is valid syntax.

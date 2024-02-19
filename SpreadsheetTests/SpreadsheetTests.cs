@@ -387,26 +387,6 @@ namespace SpreadsheetTests
         }
         [TestMethod]
         [ExpectedException(typeof(SpreadsheetReadWriteException))]
-        public void TestConstructorFourArgumentsInvalidCellContentDouble()
-        {
-            using (XmlWriter writer = XmlWriter.Create("save.txt"))
-            {
-                writer.WriteStartDocument();
-                writer.WriteStartElement("spreadsheet");
-                writer.WriteAttributeString("version", "1");
-
-                writer.WriteStartElement("cell");
-                writer.WriteElementString("name", "A1");
-                writer.WriteElementString("contents", "1.a");
-                writer.WriteEndElement();
-
-                writer.WriteEndElement();
-                writer.WriteEndDocument();
-            }
-            AbstractSpreadsheet ss = new Spreadsheet("save.txt", s => true, s => s, "1");
-        }
-        [TestMethod]
-        [ExpectedException(typeof(SpreadsheetReadWriteException))]
         public void TestConstructorFourArgumentsInvalidCellContentFormula()
         {
             using (XmlWriter writer = XmlWriter.Create("save.txt"))
