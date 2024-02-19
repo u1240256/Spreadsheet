@@ -147,7 +147,7 @@ namespace SpreadsheetUtilities
                     // Checks if the token is a variable.
                    else if (char.IsLetter(token[0]) && lookup != null)
                     {
-                        double varValue = lookup(token);
+                        double varValue = (double)lookup(token);
                         MultiplicationOrDivision(varValue, operators, values);
                         continue;
                     }

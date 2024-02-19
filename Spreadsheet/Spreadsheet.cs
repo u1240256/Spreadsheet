@@ -24,6 +24,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Channels;
 using System.Xml;
 using SpreadsheetUtilities;
+using System.IO;
 using static System.Net.Mime.MediaTypeNames;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
@@ -64,18 +65,33 @@ namespace SS
             string savedVersion = GetSavedVersion(filename);
             if (Version != savedVersion)
             { throw new SpreadsheetReadWriteException("Versions do not match."); }
-            try {
+            try
+            {
                 using (XmlReader reader = XmlReader.Create(filename))
                 {
+                    string cellName = "";
+                    string cellContents = "";
+
                     while (reader.Read())
                     {
                         if (reader.IsStartElement())
                         {
-                            if (reader.Name == "cell")
-                            {
-                                string cellName = reader.ReadElementContentAsString("name", "");
-                                string cellContents = reader.ReadElementContentAsString("contents", "");
-                                SetContentsOfCell(cellName, cellContents);
+                                switch (reader.Name)
+                                {
+                                case "cell":
+                                    cellName = "";
+                                    cellContents = "";
+                                    break;
+
+                                case "name":
+                                    reader.Read();
+                                    cellName = reader.Value;
+                                    break;
+
+                                case "contents":
+                                    reader.Read();
+                                    SetContentsOfCell(cellName, reader.Value);
+                                    break;
                             }
                         }
                     }
@@ -84,6 +100,7 @@ namespace SS
             catch (Exception ex)
             { throw new SpreadsheetReadWriteException("Error opening the spreadsheet " + ex + ". The issue is " + ex.Message); }
         }
+
 
         /// <inheritdoc />
         public override IEnumerable<string> GetNamesOfAllNonemptyCells()
@@ -187,11 +204,40 @@ namespace SS
             if (cells.ContainsKey(name))
             {
                 cells[name].Contents = formula;
-                cells[name].Value = formula.Evaluate(s => (double)GetCellValue(s));
+                cells[name].Value = formula.Evaluate(s =>
+                {
+                    object cellValue = GetCellValue(s);
+
+                    if (cellValue is double)
+                    {
+                        return (double)cellValue;
+                    }
+                    else
+                    {
+                        throw new ArgumentException($"The value of cell {s} is not a double.");
+                    }
+                });
+
             }
             // If the cell doesn't exist, create a new cell
-            else
-            { cells[name] = new Cell { Contents = formula, Value = formula.Evaluate(s => (double)GetCellValue(s)) }; }
+            cells[name] = new Cell
+            {
+                Contents = formula,
+                Value = formula.Evaluate(s =>
+                {
+                    object cellValue = GetCellValue(s);
+
+                    if (cellValue is double)
+                    {
+                        return (double)cellValue;
+                    }
+                    else
+                    {
+                        throw new ArgumentException($"The value of cell {s} is not a double.");
+                    }
+                })
+            };
+
             HashSet<string> cellAndDependents = new HashSet<string>();
             cellAndDependents.Add(name);
             Queue<string> dependeesQueue = new Queue<string>(dependees);
@@ -222,9 +268,8 @@ namespace SS
                 { cellAndDependents.Add(varDependents); }
             }
             Changed = true;
-            List<string> formulaDependencyChain = new List<string>(GetCellsToRecalculate(cellAndDependents));
 
-            return formulaDependencyChain;
+            return cellAndDependents.ToList();
         }
         /// <inheritdoc />
         protected override IEnumerable<string> GetDirectDependents(string name)
@@ -251,7 +296,7 @@ namespace SS
                 if (!Regex.IsMatch(currentCharacter.ToString(), @"^[a-zA-Z0-9]*$"))
                 { return false; }
                 // If a digit is found and it's not the last character in the string check that the characters after are numbers. 
-                if (!Regex.IsMatch(currentCharacter.ToString(), @"^[0-9]*$") && i != name.Length - 1)
+                if (Regex.IsMatch(currentCharacter.ToString(), @"^[0-9]*$") && i != name.Length - 1)
                 {
                     if (!Regex.IsMatch(name[i + 1].ToString(), @"^[0-9]*$"))
                     { return false; }
@@ -384,8 +429,8 @@ namespace SS
                 writer.WriteEndElement();
                 writer.WriteEndElement();
                 writer.WriteEndDocument();
-                return sb.ToString();
             }
+            return sb.ToString();
         }
 
         public override object GetCellValue(string name)

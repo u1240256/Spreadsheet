@@ -19,6 +19,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.Collections.Generic;
 using SS;
+using System.Xml;
 namespace SpreadsheetTests
 {
     /// <summary>
@@ -65,8 +66,8 @@ namespace SpreadsheetTests
             Spreadsheet sheet = new Spreadsheet();
             IList<string> result = sheet.SetContentsOfCell("A1", "5");
             Assert.AreEqual(5.0,sheet.GetCellContents("A1"));
-      
-            Assert.IsTrue(result.Equals(new List<string> { "A1" }));
+
+            CollectionAssert.AreEqual(new List<string> { "A1" }, (System.Collections.ICollection?)result);
         }
         /// <summary>
         /// Title
@@ -78,7 +79,7 @@ namespace SpreadsheetTests
             sheet.SetContentsOfCell("A1", "5");
             IList<string> result = sheet.SetContentsOfCell("A1", "3");
             Assert.AreEqual(3.0, sheet.GetCellContents("A1"));
-            Assert.IsTrue(result.Equals(new HashSet<string> { "A1" }));
+            CollectionAssert.AreEqual(new List<string> { "A1" }, (System.Collections.ICollection?)result);
         }
         /// <summary>
         /// Title
@@ -94,10 +95,11 @@ namespace SpreadsheetTests
         /// Title
         /// </summary>
         [TestMethod]
+        [ExpectedException(typeof(InvalidNameException))]
         public void TestGetCellContentCellDoesNotExist()
         {
             Spreadsheet spreadsheet = new Spreadsheet();
-            Assert.AreEqual("", spreadsheet.GetCellContents("a"));
+            spreadsheet.GetCellContents("a");
         }
         /// <summary>
         /// Test for when a cell's value/content is updated to empty. The cell shouldn't be included in GetNameOfAllNonEmptyCells.
@@ -121,9 +123,9 @@ namespace SpreadsheetTests
         public void TestAddNewCellString()
         {
             Spreadsheet sheet = new Spreadsheet();
-            IList<string> result = sheet.SetContentsOfCell("A1", "3");
-            Assert.AreEqual("3", sheet.GetCellContents("A1"));
-            Assert.IsTrue(result.Equals(new List<string> { "A1" }));
+            IList<string> result = sheet.SetContentsOfCell("A1", "a3");
+            Assert.AreEqual("a3", sheet.GetCellContents("A1"));
+            CollectionAssert.AreEqual(new List<string> { "A1" }, (System.Collections.ICollection?)result);
         }
         /// <summary>
         /// Title
@@ -133,9 +135,9 @@ namespace SpreadsheetTests
         {
             Spreadsheet sheet = new Spreadsheet();
             sheet.SetContentsOfCell("A1", "2.0");
-            IList<string> result = sheet.SetContentsOfCell("A1", "3");
-            Assert.AreEqual("3", sheet.GetCellContents("A1"));
-            Assert.IsTrue(result.Equals(new List<string> { "A1" }));
+            IList<string> result = sheet.SetContentsOfCell("A1", "a3");
+            Assert.AreEqual("a3", sheet.GetCellContents("A1"));
+            CollectionAssert.AreEqual(new List<string> { "A1" }, (System.Collections.ICollection?)result);
         }
         /// <summary>
         /// Title
@@ -165,7 +167,7 @@ namespace SpreadsheetTests
         public void TestSetCellContentsFormulaCircular()
         {
             Spreadsheet spreadsheet = new Spreadsheet();
-            spreadsheet.SetContentsOfCell("A", "=A + 2 + x");
+            spreadsheet.SetContentsOfCell("A2", "=A2 + 2 + x2");
         }
         /// <summary>
         /// Title
@@ -174,9 +176,9 @@ namespace SpreadsheetTests
         public void TestSetCellContentsFormulaNormalCase()
         {
             Spreadsheet spreadsheet = new Spreadsheet();
-            IList<string> result = spreadsheet.SetContentsOfCell("A2", "=B + 2 + x");
-            Assert.AreEqual(new Formula("B+2+x"), spreadsheet.GetCellContents("A2"));
-            Assert.IsTrue(result.Equals(new List<string> { "A2" }));
+            IList<string> result = spreadsheet.SetContentsOfCell("A2", "=B1 + 2 + x1");
+            Assert.AreEqual(new Formula("B1+2+x1"), spreadsheet.GetCellContents("A2"));
+            CollectionAssert.AreEqual(new List<string> { "A2" }, (System.Collections.ICollection?)result);
         }
         /// <summary>
         /// Title
@@ -185,22 +187,333 @@ namespace SpreadsheetTests
         public void TestSetCellContentsFormulaCellExist()
         {
             Spreadsheet spreadsheet = new Spreadsheet();
-            spreadsheet.SetContentsOfCell("A2", "=B + x");
-            IList<string> result = spreadsheet.SetContentsOfCell("A2", "=B + 2 + x");
-            Assert.AreEqual(new Formula("B+2+x"), spreadsheet.GetCellContents("A2"));
-            Assert.IsTrue(result.Equals(new List<string> { "A2" }));
+            spreadsheet.SetContentsOfCell("A2", "=B2 + x2");
+            IList<string> result = spreadsheet.SetContentsOfCell("A2", "=B1 + 2 + x1");
+            Assert.AreEqual(new Formula("B1+2+x1"), spreadsheet.GetCellContents("A2"));
+            CollectionAssert.AreEqual(new List<string> { "A2" }, (System.Collections.ICollection?)result);
         }
         [TestMethod]
         public void TestSetCellContentsFormulaComplex()
         {
             Spreadsheet spreadsheet = new Spreadsheet();
-            spreadsheet.SetContentsOfCell("B", "2");
-            spreadsheet.SetContentsOfCell("x", "s");
-            spreadsheet.SetContentsOfCell("A2", "=B + x");
-            spreadsheet.SetContentsOfCell("A3", "=A2 + B + x + 2 * 3");
+            spreadsheet.SetContentsOfCell("B1", "2");
+            spreadsheet.SetContentsOfCell("x1", "3");
+            spreadsheet.SetContentsOfCell("A2", "=B1 + x1");
+            spreadsheet.SetContentsOfCell("A3", "=A2 + B1 + x1 + 2 * 3");
             IList<string> result = spreadsheet.SetContentsOfCell("A4", "=A3");
             Assert.AreEqual(new Formula("A3"), spreadsheet.GetCellContents("A4"));
-            Assert.IsTrue(result.Equals(new List<string> { "A4","A3", "A2","B", "x"}));
+            CollectionAssert.AreEqual((System.Collections.ICollection?)result,(new List<string> { "A4","A3", "A2","B1", "x1"}));
+        }
+        [TestMethod]
+        [ExpectedException(typeof(InvalidNameException))]
+        public void TestGetCellContentsIsValidFails()
+        {
+            Spreadsheet spreadsheet = new Spreadsheet(s => false, s=> s, "1");
+            spreadsheet.GetCellContents("A3");
+        }
+        [TestMethod]
+        public void TestGetCellContentsNormalCase()
+        {
+            Spreadsheet spreadsheet = new Spreadsheet(s => true, s => s, "1");
+            spreadsheet.SetContentsOfCell("A3", "stop");
+            Assert.AreEqual("stop", spreadsheet.GetCellContents("A3"));
+            spreadsheet.SetContentsOfCell("A3", "2.0");
+            Assert.AreEqual(2.0, spreadsheet.GetCellContents("A3"));
+            Assert.AreEqual("", spreadsheet.GetCellContents("A4"));
+        }
+        [TestMethod]
+        public void TestSetCellContentsFormulaComplexV2()
+        {
+            Spreadsheet spreadsheet = new Spreadsheet(s => true, s => s, "1");
+            spreadsheet.SetContentsOfCell("B1", "2");
+            spreadsheet.SetContentsOfCell("x1", "3");
+            spreadsheet.SetContentsOfCell("A2", "=B1 + x1");
+            spreadsheet.SetContentsOfCell("A3", "=A2 + B1 + x1 + 2 * 3");
+            spreadsheet.SetContentsOfCell("A4", "=A3");
+            IList<string> result = spreadsheet.SetContentsOfCell("A2", "=B1 + x1 + 5");
+            Assert.AreEqual(10.0, spreadsheet.GetCellValue("A2"));
+            CollectionAssert.AreEqual((System.Collections.ICollection?)result, (new List<string> { "A2", "A3", "A4", "B1", "x1" }));
+        }
+        [TestMethod]
+        [ExpectedException(typeof(InvalidNameException))]
+        public void TestInvalidCellNameNextTokenInvalid()
+        {
+            Spreadsheet spreadsheet = new Spreadsheet(s => true, s => s, "1");
+            spreadsheet.SetContentsOfCell("A@1", "2");
+        }
+        [TestMethod]
+        [ExpectedException(typeof(InvalidNameException))]
+        public void TestInvalidCellNameNumberBetweenLetters()
+        {
+            Spreadsheet spreadsheet = new Spreadsheet(s => true, s => s, "1");
+            spreadsheet.SetContentsOfCell("A1A1", "2");
+        }
+        [TestMethod]
+        [ExpectedException(typeof(InvalidNameException))]
+        public void TestInvalidCellNameEndsWithLetter()
+        {
+            Spreadsheet spreadsheet = new Spreadsheet(s => true, s => s, "1");
+            spreadsheet.SetContentsOfCell("A1A", "2");
+        }
+        [TestMethod]
+        public void TestValidCellNameNormalCase()
+        {
+            Spreadsheet spreadsheet = new Spreadsheet(s => true, s => s, "1");
+            spreadsheet.SetContentsOfCell("A1111111", "2");
+        }
+        [TestMethod]
+        [ExpectedException(typeof(InvalidNameException))]
+        public void TestSetContentsOfCellIsValidFalse()
+        {
+            Spreadsheet spreadsheet = new Spreadsheet(s => false, s => s, "1");
+            spreadsheet.SetContentsOfCell("A1111111", "2");
+        }
+        [TestMethod]
+        [ExpectedException(typeof(FormulaFormatException))]
+        public void TestFormulaFormatException()
+        {
+            Spreadsheet spreadsheet = new Spreadsheet(s => true, s => s, "1");
+            spreadsheet.SetContentsOfCell("A1111111", "=2@");
+        }
+        [TestMethod]
+        [ExpectedException(typeof(InvalidNameException))]
+        public void TestGetCellValueInvalidName()
+        {
+            Spreadsheet spreadsheet = new Spreadsheet(s => true, s => s, "1");
+            spreadsheet.GetCellValue("A");
+        }
+        [TestMethod]
+        [ExpectedException(typeof(InvalidNameException))]
+        public void TestGetCellValueIsValidFalse()
+        {
+            Spreadsheet spreadsheet = new Spreadsheet(s => false, s => s, "1");
+            spreadsheet.GetCellValue("A1");
+        }
+        [TestMethod]
+        public void TestSaveCalledOnNoChanges()
+        {
+            Spreadsheet ss = new Spreadsheet();
+            Assert.IsFalse(ss.Changed);
+            ss.Save("save.txt");
+            Assert.IsFalse(ss.Changed);
+        }
+        [TestMethod]
+        [ExpectedException(typeof(SpreadsheetReadWriteException))]
+        public void TestSaveThrows()
+        {
+            Spreadsheet ss = new Spreadsheet();
+            ss.SetContentsOfCell("A2", "=3+3");
+            ss.Save("");
+        }
+        [TestMethod]
+        public void TestSaveNormalCase()
+        {
+            Spreadsheet ss = new Spreadsheet(s => true, s => s, "1");
+            ss.SetContentsOfCell("A2", "=3+3");
+            ss.SetContentsOfCell("A3", "3");
+            ss.SetContentsOfCell("A4", "a");
+            Assert.IsTrue(ss.Changed);
+            ss.Save("save.txt");
+            Assert.IsFalse(ss.Changed);
+        }
+        [TestMethod]
+        [ExpectedException(typeof(SpreadsheetReadWriteException))]
+        public void TestSaveThrowsEdgeCase()
+        {
+            Spreadsheet ss = new Spreadsheet();
+            ss.SetContentsOfCell("A2", "=3+3");
+            ss.Save("/some/nonsense/path.xml");
+        }
+        [TestMethod]
+        public void TestConstructorFourArguments()
+        {
+            using (XmlWriter writer = XmlWriter.Create("save.txt")) 
+            {
+                writer.WriteStartDocument();
+                writer.WriteStartElement("spreadsheet");
+                writer.WriteAttributeString("version", "1");
+
+                writer.WriteStartElement("cell");
+                writer.WriteElementString("name", "A1");
+                writer.WriteElementString("contents", "hello");
+                writer.WriteEndElement();
+
+                writer.WriteEndElement();
+                writer.WriteEndDocument();
+            }
+            AbstractSpreadsheet ss = new Spreadsheet("save.txt", s => true, s => s, "1");
+            Assert.AreEqual("hello", ss.GetCellContents("A1"));
+            Assert.AreEqual("hello", ss.GetCellValue("A1"));
+        }
+        [TestMethod]
+        [ExpectedException(typeof(SpreadsheetReadWriteException))]
+        public void TestConstructorFourArgumentsInvalidCellName()
+        {
+            using (XmlWriter writer = XmlWriter.Create("save.txt"))
+            {
+                writer.WriteStartDocument();
+                writer.WriteStartElement("spreadsheet");
+                writer.WriteAttributeString("version", "1");
+
+                writer.WriteStartElement("cell");
+                writer.WriteElementString("name", "A");
+                writer.WriteElementString("contents", "hello");
+                writer.WriteEndElement();
+
+                writer.WriteEndElement();
+                writer.WriteEndDocument();
+            }
+            AbstractSpreadsheet ss = new Spreadsheet("save.txt", s => true, s => s, "1");
+        }
+        [TestMethod]
+        [ExpectedException(typeof(SpreadsheetReadWriteException))]
+        public void TestConstructorFourArgumentsInvalidCellContent()
+        {
+            using (XmlWriter writer = XmlWriter.Create("save.txt"))
+            {
+                writer.WriteStartDocument();
+                writer.WriteStartElement("spreadsheet");
+                writer.WriteAttributeString("version", "1");
+
+                writer.WriteStartElement("cell");
+                writer.WriteElementString("name", "A");
+                writer.WriteElementString("contents", "@");
+                writer.WriteEndElement();
+
+                writer.WriteEndElement();
+                writer.WriteEndDocument();
+            }
+            AbstractSpreadsheet ss = new Spreadsheet("save.txt", s => true, s => s, "1");
+        }
+        [TestMethod]
+        [ExpectedException(typeof(SpreadsheetReadWriteException))]
+        public void TestConstructorFourArgumentsInvalidCellContentDouble()
+        {
+            using (XmlWriter writer = XmlWriter.Create("save.txt"))
+            {
+                writer.WriteStartDocument();
+                writer.WriteStartElement("spreadsheet");
+                writer.WriteAttributeString("version", "1");
+
+                writer.WriteStartElement("cell");
+                writer.WriteElementString("name", "A1");
+                writer.WriteElementString("contents", "1.a");
+                writer.WriteEndElement();
+
+                writer.WriteEndElement();
+                writer.WriteEndDocument();
+            }
+            AbstractSpreadsheet ss = new Spreadsheet("save.txt", s => true, s => s, "1");
+        }
+        [TestMethod]
+        [ExpectedException(typeof(SpreadsheetReadWriteException))]
+        public void TestConstructorFourArgumentsInvalidCellContentFormula()
+        {
+            using (XmlWriter writer = XmlWriter.Create("save.txt"))
+            {
+                writer.WriteStartDocument();
+                writer.WriteStartElement("spreadsheet");
+                writer.WriteAttributeString("version", "1");
+
+                writer.WriteStartElement("cell");
+                writer.WriteElementString("name", "A1");
+                writer.WriteElementString("contents", "=1.a");
+                writer.WriteEndElement();
+
+                writer.WriteEndElement();
+                writer.WriteEndDocument();
+            }
+            AbstractSpreadsheet ss = new Spreadsheet("save.txt", s => true, s => s, "1");
+        }
+        [TestMethod]
+        [ExpectedException(typeof(SpreadsheetReadWriteException))]
+        public void TestConstructorFourArgumentsVersionMismatch()
+        {
+            using (XmlWriter writer = XmlWriter.Create("save.txt"))
+            {
+                writer.WriteStartDocument();
+                writer.WriteStartElement("spreadsheet");
+                writer.WriteAttributeString("version", "1");
+
+                writer.WriteStartElement("cell");
+                writer.WriteElementString("name", "A1");
+                writer.WriteElementString("contents", "hello");
+                writer.WriteEndElement();
+
+                writer.WriteEndElement();
+                writer.WriteEndDocument();
+            }
+            AbstractSpreadsheet ss = new Spreadsheet("save.txt", s => true, s => s, "1.");
+        }
+        [TestMethod]
+        public void TestGetSavedVersionNormalCase()
+        {
+            using (XmlWriter writer = XmlWriter.Create("save.txt"))
+            {
+                writer.WriteStartDocument();
+                writer.WriteStartElement("spreadsheet");
+                writer.WriteAttributeString("version", "1");
+
+                writer.WriteStartElement("cell");
+                writer.WriteElementString("name", "A1");
+                writer.WriteElementString("contents", "hello");
+                writer.WriteEndElement();
+
+                writer.WriteEndElement();
+                writer.WriteEndDocument();
+            }
+            AbstractSpreadsheet ss = new Spreadsheet("save.txt", s => true, s => s, "1");
+            Assert.AreEqual("hello", ss.GetCellContents("A1"));
+            Assert.AreEqual("hello", ss.GetCellValue("A1"));
+            Assert.AreEqual("1", ss.GetSavedVersion("save.txt"));
+        }
+        [TestMethod]
+        public void TestGetSavedVersionEdgeCase()
+        {
+            using (XmlWriter writer = XmlWriter.Create("save.txt"))
+            {
+                writer.WriteStartDocument();
+                writer.WriteStartElement("spreadsheet");
+               
+
+                writer.WriteStartElement("cell");
+                writer.WriteElementString("name", "A1");
+                writer.WriteElementString("contents", "hello");
+                writer.WriteEndElement();
+
+                writer.WriteEndElement();
+                writer.WriteEndDocument();
+            }
+            AbstractSpreadsheet ss = new Spreadsheet();
+            Assert.AreEqual(null, ss.GetSavedVersion("save.txt"));
+        }
+        [TestMethod]
+        [ExpectedException(typeof(SpreadsheetReadWriteException))]
+        public void TestGetSavedVersionThrow()
+        {
+            using (XmlWriter writer = XmlWriter.Create("save.txt"))
+            {
+                writer.WriteStartDocument();
+                writer.WriteStartElement("spreadsheet");
+
+
+                writer.WriteStartElement("cell");
+                writer.WriteElementString("name", "A1");
+                writer.WriteElementString("contents", "hello");
+                writer.WriteEndElement();
+
+                writer.WriteEndElement();
+                writer.WriteEndDocument();
+            }
+            AbstractSpreadsheet ss = new Spreadsheet();
+            ss.GetSavedVersion("save");
+        }
+        [TestMethod]
+        [ExpectedException(typeof(SpreadsheetReadWriteException))]
+        public void TestGetSavedVersionRandomPath()
+        {
+            AbstractSpreadsheet ss = new Spreadsheet();
+            ss.GetSavedVersion("/some/nonsense/path.xml");
         }
     }
 }
