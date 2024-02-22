@@ -91,8 +91,8 @@ namespace SS
                     {
                         if (reader.IsStartElement())
                         {
-                                switch (reader.Name)
-                                {
+                            switch (reader.Name)
+                            {
                                 case "cell":
                                     cellName = "";
                                     cellContents = "";
@@ -203,8 +203,9 @@ namespace SS
                 foreach (string var in formula.GetVariables())
                 {
                     foreach (string varDependents in dependencyGraph.GetDependents(var))
-                    { GetCellsToRecalculate(varDependents); }
-
+                    {
+                        GetCellsToRecalculate(varDependents);
+                    }
                 }
             }
             catch (CircularException)
@@ -214,45 +215,43 @@ namespace SS
             }
 
             foreach (string oldDependee in dependees)
-            { dependencyGraph.AddDependency(oldDependee, name); }
+            {
+                dependencyGraph.AddDependency(oldDependee, name);
+            }
 
             if (cells.ContainsKey(name))
             {
+                // Set Contents to the formula
                 cells[name].Contents = formula;
-                cells[name].Value = formula.Evaluate(s =>
-                {
-                    object cellValue = GetCellValue(s);
 
-                    if (cellValue is double)
-                    {
-                        return (double)cellValue;
-                    }
-                    else
-                    {
-                        throw new ArgumentException($"The value of cell {s} is not a double.");
-                    }
-                });
-
+                // Recalculate the Value property
+                cells[name].Value = GetCellValue(name);
             }
-            // If the cell doesn't exist, create a new cell
-            cells[name] = new Cell
+            else
             {
-                Contents = formula,
-                Value = formula.Evaluate(s =>
+                // If the cell doesn't exist, create a new cell
+                cells[name] = new Cell
                 {
-                    object cellValue = GetCellValue(s);
+                    Contents = formula,
 
-                    if (cellValue is double)
+                    // Calculate the initial value
+                    Value = formula.Evaluate(s =>
                     {
-                        return (double)cellValue;
-                    }
-                    else
-                    {
-                        throw new ArgumentException($"The value of cell {s} is not a double.");
-                    }
-                })
-            };
+                        object cellValue = GetCellValue(s);
 
+                        if (cellValue is double)
+                        {
+                            return (double)cellValue;
+                        }
+                        else
+                        {
+                            throw new ArgumentException($"The value of cell {s} is not a double.");
+                        }
+                    })
+                };
+            }
+
+            // The rest of your method remains unchanged
             HashSet<string> cellAndDependents = new HashSet<string>();
             cellAndDependents.Add(name);
             Queue<string> dependeesQueue = new Queue<string>(dependees);
@@ -272,18 +271,22 @@ namespace SS
                 }
             }
 
-            // Next add the variables and their dependents. 
+            // Next add the variables and their dependents.
             foreach (string var in formula.GetVariables())
             {
-                // Don't add a variable to the set if it hasn't been defined in the spreadsheet yet. 
+                // Don't add a variable to the set if it hasn't been defined in the spreadsheet yet.
                 if (cells.ContainsKey(var))
-                { cellAndDependents.Add(var); }
+                {
+                    cellAndDependents.Add(var);
+                }
 
                 foreach (string varDependents in dependencyGraph.GetDependents(var))
-                { cellAndDependents.Add(varDependents); }
+                {
+                    cellAndDependents.Add(varDependents);
+                }
             }
-            Changed = true;
 
+            Changed = true;
             return cellAndDependents.ToList();
         }
         /// <inheritdoc />
@@ -462,24 +465,49 @@ namespace SS
             name = Normalize(name);
             if (cells.ContainsKey(name))
             {
-                return cells[name].Value;
+                if (cells[name].Contents is Formula)
+                {
+                    Formula formula = (Formula)cells[name].Contents;
+                    object newValue = formula.Evaluate(s =>
+                    {
+                        object cellValue = GetCellValue(s);
+
+                        if (cellValue is double)
+                        {
+                            return (double)cellValue;
+                        }
+                        else
+                        {
+                            throw new ArgumentException($"The value of cell {s} is not a double.");
+                        }
+                    });
+
+                    
+                    cells[name].Value = newValue;
+
+                    return newValue;
+                }
+                else
+                {
+                    return cells[name].Value;
+                }
             }
             return "";
         }
-    }
-    /// <summary>
-    /// A class to represent a cell with a value(s) and a content.
-    /// </summary>
-    public class Cell
-    {
         /// <summary>
-        /// The contents of a cell can be a string, double or formula. This method sets or gets the cell's content.
+        /// A class to represent a cell with a value(s) and a content.
         /// </summary>
-        public object Contents { get; set; }
-        /// <summary>
-        /// The values of a cell a string, double, or formula error. This method gets or sets the cell's value.
-        /// </summary>
-        public object Value { get; set; }
-    }
+        public class Cell
+        {
+            /// <summary>
+            /// The contents of a cell can be a string, double or formula. This method sets or gets the cell's content.
+            /// </summary>
+            public object Contents { get; set; }
+            /// <summary>
+            /// The values of a cell a string, double, or formula error. This method gets or sets the cell's value.
+            /// </summary>
+            public object Value { get; set; }
+        }
 
+    }
 }

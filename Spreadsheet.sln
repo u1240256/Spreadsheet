@@ -28,6 +28,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Spreadsheet", "Spreadsheet\
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SpreadsheetTests", "SpreadsheetTests\SpreadsheetTests.csproj", "{DD4EA0B6-5178-4324-A293-1038FE8485C3}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AssignmentFiveGradingTests", "AssignmentFiveGradingTests\AssignmentFiveGradingTests.csproj", "{3C36E371-3F78-4E78-B4D8-4ED956F7B797}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -66,6 +68,10 @@ Global
 		{DD4EA0B6-5178-4324-A293-1038FE8485C3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DD4EA0B6-5178-4324-A293-1038FE8485C3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DD4EA0B6-5178-4324-A293-1038FE8485C3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3C36E371-3F78-4E78-B4D8-4ED956F7B797}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3C36E371-3F78-4E78-B4D8-4ED956F7B797}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3C36E371-3F78-4E78-B4D8-4ED956F7B797}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3C36E371-3F78-4E78-B4D8-4ED956F7B797}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -73,6 +79,7 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{FB9B96E8-D1D3-4230-8BE6-57CEA741637A} = {65C49D4C-6B20-47DC-B9ED-18121A4C3F54}
 		{DD4EA0B6-5178-4324-A293-1038FE8485C3} = {65C49D4C-6B20-47DC-B9ED-18121A4C3F54}
+		{3C36E371-3F78-4E78-B4D8-4ED956F7B797} = {65C49D4C-6B20-47DC-B9ED-18121A4C3F54}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {8805EAA6-611D-4B97-A428-14021C9FE8B4}
